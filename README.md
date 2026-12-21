@@ -1,6 +1,6 @@
 # UWIN MCP — 말로 하는 UWIN 업무 자동화
 
-> 배포판 v1.0.0-beta.17 · Windows · macOS · Linux · 공유판(베타)
+> 배포판 v1.0.0-beta.18 · Windows · macOS · Linux · 공유판(베타)
 
 ![UWIN MCP 실행 예시 — Claude Code에 말로 품의를 요청하면 예산을 확인하고 확정 요약을 보여 준 뒤, 승인하면 UWIN 화면이 열려 자동으로 입력·저장된다(가상 화면·가상 데이터)](docs/uwin-mcp-demo.gif)
 
@@ -40,9 +40,9 @@
 
 | 운영체제 | 파일 |
 |---|---|
-| Windows 10·11 | `UWIN-MCP-dist_v1.0.0-beta.17_windows.zip` |
-| macOS | `UWIN-MCP-dist_v1.0.0-beta.17_mac.zip` |
-| Linux(데스크톱) | `UWIN-MCP-dist_v1.0.0-beta.17_linux.zip` |
+| Windows 10·11 | `UWIN-MCP-dist_v1.0.0-beta.18_windows.zip` |
+| macOS | `UWIN-MCP-dist_v1.0.0-beta.18_mac.zip` |
+| Linux(데스크톱) | `UWIN-MCP-dist_v1.0.0-beta.18_linux.zip` |
 
 **필요한 것:** [Node.js](https://nodejs.org/ko) 20 이상(설치 파일이 확인합니다), 연결할 AI 앱 하나 이상, UWIN 계정(로그인은 창에서 본인이 직접).
 
@@ -154,11 +154,11 @@ UWIN MCP는 한 사람이 만드는 도구가 아니라 **교직원이 함께 �
 
 같은 제작자가 만들어 공개한 도구입니다.
 
-- **[울산대 규정 MCP](https://dongjukim-79.github.io/uou-rule-mcp/)** — 울산대학교 현행 규정 전체를 AI에서 조문 근거로 검색·인용하는 MCP 서버
-- **[가명화 MCP](https://dongjukim-79.github.io/pseudonymizer-mcp/)** — 생성형 AI로 민감자료를 다룰 때 개인정보를 내 PC에서 가역 가명화하는 엔진 + MCP 서버
+- **[울산대 규정 MCP](https://github.com/dongjukim-79/uou-rule-mcp)** — 울산대학교 현행 규정 전체를 AI에서 조문 근거로 검색·인용하는 MCP 서버 · [소개 페이지](https://dongjukim-79.github.io/uou-rule-mcp/)
+- **[가명화 MCP](https://github.com/dongjukim-79/pseudonymizer-mcp)** — 생성형 AI로 민감자료를 다룰 때 개인정보를 내 PC에서 가역 가명화하는 엔진 + MCP 서버 · [소개 페이지](https://dongjukim-79.github.io/pseudonymizer-mcp/)
 - **[행사의 여왕](https://github.com/dongjukim-79/UOU_Event_Helper)** — 학교 행사(세미나·공유회·경진대회)의 행정 산출물을 계획부터 결과보고까지 만드는 로컬 웹앱
 - **[UOU 디자인 문법 (정본)](https://github.com/dongjukim-79/uou-design-md)** — 울산대 업무용 화면·문서·홍보물 디자인 규칙(DESIGN-UOU.md)과 학교 로고 SVG
 - **[UOU 디자인 문법 · 울리니 공식형](https://github.com/dongjukim-79/uou-design-ulrinee-classic)** — 정본 디자인 문법 + 공식 마스코트 울리니(공식형)
 - **[UOU 디자인 문법 · 울리니 모던형](https://github.com/dongjukim-79/uou-design-ulrinee-modern)** — 모던형 디자인 문법 + 공식 마스코트 울리니
 
-— UWIN MCP v1.0.0-beta.17 · 제작: Kim DongJu · dongjukim@ulsan.ac.kr
+— UWIN MCP v1.0.0-beta.18 · 제작: Kim DongJu · dongjukim@ulsan.ac.kr

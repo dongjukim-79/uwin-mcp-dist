@@ -1,6 +1,6 @@
 {
   "name": "uwin-mcp",
-  "version": "1.0.0-beta.17",
+  "version": "1.0.0-beta.18",
   "description": "울산대학교 UWIN MCP — UWIN ERP 행정 업무를 자연어 명령으로 (결정적 Playwright 도구 + MCP 지원 AI)",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
