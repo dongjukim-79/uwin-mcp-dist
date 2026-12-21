@@ -1,0 +1,23 @@
+{
+  "name": "uwin-mcp",
+  "version": "1.0.0-beta.17",
+  "description": "울산대학교 UWIN MCP — UWIN ERP 행정 업무를 자연어 명령으로 (결정적 Playwright 도구 + MCP 지원 AI)",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "mcp": "node mcp/server.js",
+    "mcp:http": "node mcp/server.js --http",
+    "login": "node automation/auth.js",
+    "connect": "node scripts/connect-clients.mjs",
+    "map": "node automation/recon-scan.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "playwright": "^1.60.0",
+    "zod": "^4.4.3"
+  }
+}
