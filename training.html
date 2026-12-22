@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>UWIN MCP 사용법 — 해커톤 교육</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="UWIN MCP 사용법을 5분 안에 보여 주는 해커톤 교육용 모션그래픽. 설치, 말로 시키기, 예산지침·규정 근거, 민감 정보 마스킹, 내 도구 만들기(L1·L2·L3)를 20장면과 남성 내레이션·자막으로 설명한다. 영상 아래에 복사해 쓰는 추천 프롬프트와 용어 설명이 있다.">
+<meta name="claude:search" content="UWIN MCP 사용법을 5분 안에 보여 주는 해커톤 교육용 모션그래픽. 설치, 말로 시키기, 예산지침·규정 근거, 민감 정보 마스킹, 내 도구 만들기(L1·L2·L3)를 20장면과 남성 내레이션·자막으로 설명한다. 영상 아래에 복사해 쓰는 추천 프롬프트와 용어 설명이 있다.">
+<style>
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url(training-files/Pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 600; font-display: swap; src: url(training-files/Pretendard-600.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url(training-files/Pretendard-700.woff2) format("woff2"); }
+
+/* 배치: 머리 제목 → 16:9 영상 플레이어(캔버스 + 자막 + 조작 줄, 전체화면) → 장(章) 탭 → 해설 → 용어 카드.
+   영상 화면은 영상처럼 늘 같은 밝은 화면(테마와 무관), 페이지 바탕만 테마를 따른다. */
+:root{
+  --brand:#006B3C; --brand-deep:#004D2B; --brand-ink:#006B3C; --yellow:#F2A900;
+  --ink:#1A1A1A; --body:#222222; --muted:#58595B; --faint:#9EA0A2; --line:#E5E5E5;
+  --bg:#F7F7F5; --surface:#FFFFFF; --on-brand:#FFFFFF;
+  --ff:Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--brand-ink:#5CB88A;--ink:#ECEFED;--body:#D9DDDA;--muted:#A3AAA6;--faint:#6E7671;--line:#2A322D;--bg:#0F1411;--surface:#161C18;color-scheme:dark}
+}
+:root[data-theme="dark"]{--brand-ink:#5CB88A;--ink:#ECEFED;--body:#D9DDDA;--muted:#A3AAA6;--faint:#6E7671;--line:#2A322D;--bg:#0F1411;--surface:#161C18;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--body);font-family:var(--ff);font-size:15px;line-height:1.7;letter-spacing:-0.02em;padding-inline:20px;padding-block:40px 64px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{color:var(--ink);margin:0;text-wrap:balance}
+p{margin:0}
+.head{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--brand-ink);letter-spacing:0}
+h1{font-size:40px;font-weight:700;line-height:1.25;letter-spacing:-0.8px}
+.lead{font-size:17px;line-height:1.65;color:var(--muted);max-width:64ch}
+
+/* 플레이어 */
+.player{background:#121613;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.screen{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;margin:0 auto;background:#FFFFFF}
+canvas{display:block;width:100%;height:100%}
+.sub{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);max-width:82%;width:max-content;
+  background:rgba(26,26,26,.82);color:#FFFFFF;border-radius:4px;padding:.35em .8em;text-align:center;
+  font-size:calc(var(--sw,1000px) * .019);line-height:1.5;font-weight:600;letter-spacing:-0.01em;pointer-events:none}
+.sub:empty{display:none}
+.bigplay{position:absolute;inset:0;margin:auto;width:clamp(56px,11%,96px);height:clamp(56px,11%,96px);border-radius:50%;
+  background:var(--brand);border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.bigplay svg{width:42%;height:42%;margin-left:8%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#121613;color:#FFFFFF}
+.bar button{font-family:var(--ff);font-size:14px;font-weight:600;letter-spacing:-0.2px;border-radius:4px;cursor:pointer;height:36px;padding:0 12px;line-height:1;
+  background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,.35)}
+.bar .play{background:var(--brand);border-color:var(--brand);min-width:84px}
+.bar button[aria-pressed="true"].tog{background:#FFFFFF;color:#121613;border-color:#FFFFFF}
+.bar button:focus-visible,.bigplay:focus-visible,.tab:focus-visible,#scrub:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.time{font-size:13px;color:#C9CFCB;font-variant-numeric:tabular-nums;white-space:nowrap}
+#scrub{flex:1 1 180px;min-width:0;accent-color:var(--brand)}
+.vgroup{display:flex;align-items:center}
+.vgroup .vbtn{border-radius:0;font-weight:400}
+.vgroup .vbtn:first-child{border-radius:4px 0 0 4px}
+.vgroup .vbtn:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+.vgroup .vbtn[aria-pressed="true"]{background:#FFFFFF;color:#121613;border-color:#FFFFFF;font-weight:600}
+.spacer{flex:1 1 0}
+/* 전체화면(진짜 전체화면과, 지원하지 않는 환경의 화면 채우기 둘 다) */
+.player.fs{position:fixed;inset:0;z-index:1000;border-radius:0;background:#000;justify-content:center}
+.player:fullscreen{position:static;background:#000;justify-content:center}
+.player.fs .screen{width:min(100vw, calc((100vh - 56px) * 16 / 9));flex:0 0 auto}
+.player.fs .bar{position:absolute;left:0;right:0;bottom:0;background:rgba(17,22,19,.92)}
+.player.fs.idle .bar{opacity:0;transition:opacity .4s}
+.player.fs.idle{cursor:none}
+
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--ff);font-size:14px;padding:0 12px;height:44px;white-space:nowrap;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--brand-ink);border-bottom-color:var(--brand-ink);font-weight:600}
+.tab span{font-variant-numeric:tabular-nums;margin-right:6px;color:var(--faint)}
+.tab[aria-selected="true"] span{color:var(--brand-ink)}
+
+.narr{display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.narr .step{font-size:13px;font-weight:600;color:var(--brand-ink)}
+.narr h2{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-0.44px}
+.narr p{font-size:17px;line-height:1.75}
+
+.terms{display:flex;flex-direction:column;gap:16px}
+.terms h2{font-size:28px;font-weight:700;letter-spacing:-0.56px;line-height:1.35}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{font-size:18px;font-weight:600;letter-spacing:-0.36px}
+.card .en{font-size:12px;font-weight:600;color:var(--brand-ink);letter-spacing:0}
+.card p{color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  body{padding-inline:16px;padding-block:24px 48px}
+  h1{font-size:30px;letter-spacing:-0.6px}
+  .grid{grid-template-columns:1fr}
+  .bar{gap:8px;padding:8px 10px}
+  .bar button{height:34px;padding:0 10px;font-size:13px}
+  .time{order:9}
+}
+/* 발표 화면(meta.layout=present): 머리말·탭·해설·용어 없이 16:9 플레이어만 창을 채운다. 조작 줄은 화면 위에 겹쳐 두고 재생 중 가만히 있으면 숨는다 */
+body:has(main.present){margin:0;padding:0;background:#000;height:100vh;overflow:hidden}
+main.present{max-width:none;height:100vh;display:grid;place-items:center;gap:0}
+main.present>.head,main.present>.tabs,main.present>.narr,main.present>.terms{display:none}
+main.present .player{position:relative;width:min(100vw, calc(100vh * 16 / 9));border-radius:0;background:#000}
+main.present .bar{position:absolute;left:0;right:0;bottom:0;background:rgba(17,22,19,.92);transition:opacity .4s}
+main.present .player.idle .bar{opacity:0}
+main.present .player.idle{cursor:none}
+main.present .player.fs .screen{width:min(100vw, calc(100vh * 16 / 9))}
+</style>
+
+<main class="">
+  <header class="head">
+    <p class="eyebrow">울산대학교 · 해커톤 교육</p>
+    <h1>UWIN MCP 사용법</h1>
+    <p class="lead">설치부터 첫 업무, 보안, 내 도구 만들기와 L3 검증까지 5분 안에 살펴봅니다. 아래 장면 탭을 누르면 원하는 곳부터 볼 수 있습니다.</p>
+  </header>
+
+  <section class="player" id="player" aria-label="영상 플레이어">
+    <div class="screen" id="screen">
+      <canvas id="cv" role="img" aria-label="UWIN MCP의 설치와 사용법을 설명하는 애니메이션. 아래 해설에 같은 내용이 글로 있습니다."></canvas>
+      <div class="sub" id="sub" aria-hidden="true"></div>
+      <button class="bigplay" id="bigplay" type="button" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#FFFFFF"/></svg></button>
+    </div>
+    <div class="bar">
+      <button id="play" class="play" type="button">재생</button>
+      <button id="prev" type="button" aria-label="이전 장면">이전</button>
+      <button id="next" type="button" aria-label="다음 장면">다음</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <span id="time" class="time">0:00 / 0:00</span>
+      <div class="vgroup" id="voices" role="group" aria-label="목소리"></div>
+      <button id="cc" class="tog" type="button" aria-pressed="true">자막</button>
+      <button id="mute" type="button" aria-pressed="false">소리 끄기</button>
+      <button id="fs" type="button">전체화면</button>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="장면 선택"></div>
+
+  <section class="narr" aria-live="polite">
+    <p class="step" id="nStep"></p>
+    <h2 id="nTitle"></h2>
+    <p id="nText"></p>
+  </section>
+
+  <section class="terms prompts"><style>
+.prompts .card{gap:10px}.prompts pre{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-family:var(--ff);font-size:15px;line-height:1.75;color:var(--body);background:var(--bg);border-radius:6px;padding:14px 16px;margin:0}
+.prompts .copy{align-self:flex-start;height:38px;padding:0 18px;border:0;border-radius:6px;background:#006B3C;color:#fff;font:600 14px var(--ff);cursor:pointer}</style>
+<h2>추천 프롬프트</h2><div class="card pr"><h3>설치 추천 프롬프트</h3><p>Claude Desktop의 코드 세션에 내 운영체제용 zip 파일을 넣고 붙여 넣으세요.</p>
+<pre id="pr-install">첨부한 zip으로 UWIN MCP를 설치해 줘.
+1. 다운로드 폴더에 압축을 풀고, 풀린 UWIN-MCP 폴더에서 node scripts/install.mjs 를 실행해. Node.js 20 이상이 없으면 먼저 알려 줘.
+2. 끝나면 [5/5] 설치 확인 결과를 보여 줘. 여기에 ✗ 줄이 있으면 원인을 찾아 고쳐 줘.
+3. Claude Desktop 연결은 지금 앱이 켜져 있어서 건너뛰는 것이 정상이야. 네가 Claude를 끄거나 설정 파일을 직접 고치지는 마.
+4. 마지막에, 내가 Claude를 완전히 종료한 뒤 터미널(윈도우는 명령 프롬프트)에 붙여 넣을 연결 명령 한 줄을 알려 줘.</pre><button type="button" class="copy" data-for="pr-install">복사</button></div><div class="card pr"><h3>도구 만들기 추천 프롬프트</h3><p>Claude Desktop의 코드 세션에서 홈 폴더의 UWIN-MCP 폴더를 열고, [ ] 안을 내 업무로 바꿔 붙여 넣으세요.</p>
+<pre id="pr-make">내 업무 도구를 하나 만들자. 자동화할 화면은 [세미나실 사용 신청]이고, 이 도구로 [날짜와 시간을 말하면 신청서를 작성]하고 싶어.
+1. 먼저 AGENTS.md와 custom/README.md를 읽고 그 규칙을 지켜 줘.
+2. (L1) 내 업무 지도에서 이 화면을 찾아, 맞는 화면인지 나에게 확인해 줘. 지도가 없으면 먼저 만들자고 알려 줘.
+3. (L2) 그 화면의 구조를 읽기 전용으로 조사해서, 꼭 입력할 항목을 표로 정리해 줘.
+4. custom/ 폴더에 목록 조회, 확정 요약, 저장, 테스트 건 삭제 도구를 새 파일로 만들어 줘. 저장은 &#x27;작성&#x27; 상태까지만 하고, 결재·상신·제출 버튼은 넣지 마. 원래 있던 파일은 고치지 마.
+5. 다 만들면 AI 앱을 다시 켜라고 알려 줘. 다시 켠 뒤에 (L3) 검증을 하자.
+필요한 명령은 네가 직접 실행하고, 로그인 창이 뜨면 내가 로그인할게.</pre><button type="button" class="copy" data-for="pr-make">복사</button></div><div class="card pr"><h3>L3 검증 추천 프롬프트</h3><p>만든 도구를 custom/ 폴더에 넣고 AI 앱을 다시 켠 뒤, 도구 이름을 바꿔 붙여 넣으세요.</p>
+<pre id="pr-l3">방금 만든 my_○○ 도구로 L3 검증을 하자.
+1. 제목에 &quot;[테스트] 삭제예정&quot;을 넣고 적은 금액으로 확정 요약을 보여 줘. 내가 승인하면 &#x27;작성&#x27; 상태로 저장해.
+2. 목록에서 저장된 건을 찾아 제목·금액·부서가 요약과 같은지 대조해 줘.
+3. 삭제 대상이 내가 만든 그 1건뿐인지 확인해서 보여 주고, 내가 승인하면 삭제해.
+4. 목록에서 사라졌는지 다시 확인하고, 단계별 결과를 표로 정리해 줘.
+결재·상신·제출 버튼은 누르지 마.</pre><button type="button" class="copy" data-for="pr-l3">복사</button></div><div class="card pr"><h3>고치기 추천 프롬프트</h3><p>UWIN 화면이 바뀌어 도구가 멈췄을 때, UWIN-MCP 폴더를 연 코드 세션에 붙여 넣으세요.</p>
+<pre id="pr-fix">my_○○ 도구가 멈췄어. 오류 문구는 이거야: [오류 문구 붙여 넣기]
+1. 이 화면의 구조를 읽기 전용으로 다시 조사해서(L2), 예전과 달라진 곳을 알려 줘.
+2. 달라진 곳에 맞게 custom/ 폴더의 코드를 고쳐 줘. AGENTS.md 규칙은 그대로 지켜 줘.
+3. AI 앱을 다시 켜라고 알려 줘. 다시 켠 뒤 테스트 건으로 저장·확인·삭제까지 L3 검증을 다시 하자.</pre><button type="button" class="copy" data-for="pr-fix">복사</button></div><script>document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const e=document.getElementById(b.dataset.for);let ok=false;
+try{await navigator.clipboard.writeText(e.textContent);ok=true}catch(_){const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand('copy')}
+b.textContent=ok?'복사했습니다':'글자를 선택해 복사하세요';setTimeout(()=>b.textContent='복사',2000)})</script></section>
+
+  <section class="terms help"><h2>막힐 때 확인할 세 가지</h2><div class="grid"><div class="card"><h3>도구가 안 보인다</h3><p>AI 앱을 완전히 종료했다가 다시 켭니다. 창 닫기가 아니라 메뉴의 종료입니다.</p></div><div class="card"><h3>“다른 프로그램이 UWIN을 사용 중”</h3><p>그 앱에서 “로그아웃”이라고 말하거나 앱을 종료합니다.</p></div><div class="card"><h3>메뉴를 못 찾는다</h3><p>“내 업무 지도 새로고침해줘”라고 말합니다. 그래도 안 되면 오류 문구를 AI에게 붙여 넣고 물어보세요.</p></div></div></section>
+
+  <section class="terms">
+    <h2>용어</h2>
+    <div class="grid">
+      <div class="card"><p class="en">MCP</p><h3>엠씨피</h3><p>AI 앱에 도구를 연결하는 표준 규격. 한 번 연결하면 AI가 필요할 때 그 도구를 골라 씁니다.</p></div>
+      <div class="card"><p class="en">Playwright</p><h3>플레이라이트</h3><p>Microsoft가 만든 공개 브라우저 자동화 도구. UWIN MCP가 화면을 열고, 누르고, 입력할 때 쓰는 기본 엔진입니다.</p></div>
+      <div class="card"><p class="en">custom/</p><h3>내 도구 폴더</h3><p>직접 만든 도구를 넣는 곳. AI 앱을 다시 켜면 말로 부를 수 있고, 업데이트해도 남습니다.</p></div>
+      <div class="card"><p class="en">L1</p><h3>내 업무 지도</h3><p>L은 레벨(깊이)입니다. 레벨 1은 전체 메뉴를 훑는 단계로, 내 소속·메뉴·예산부서·화면 구조를 기록합니다. 서버나 외부에 저장하지 않고 내 PC의 UWIN-MCP 폴더에만 저장합니다.</p></div>
+      <div class="card"><p class="en">L2</p><h3>화면 구조 읽기</h3><p>레벨 2. 한 층 더 들어가, 자동화할 화면 하나의 입력칸·버튼·팝업 구조를 읽습니다. 값은 입력하지 않습니다.</p></div>
+      <div class="card"><p class="en">L3</p><h3>실행 검증</h3><p>레벨 3. 가장 깊은 단계로, 테스트 건을 실제로 저장하고 확인하고 삭제해 도구가 정확한지 검증합니다.</p></div>
+      <div class="card"><p class="en">Summary</p><h3>확정 요약</h3><p>저장하기 전에 AI가 보여 주는 내용. 제목·금액·예산부서를 읽고 승인해야 저장으로 넘어갑니다.</p></div>
+      <div class="card"><p class="en">Draft</p><h3>작성 상태</h3><p>UWIN에 저장됐지만 아직 결재를 올리지 않은 상태. 자동화는 여기까지만 합니다.</p></div>
+      <div class="card"><p class="en">Masking</p><h3>마스킹</h3><p>주민등록번호·카드번호·전화번호·이메일을 가리고 AI에 넘기는 기능. 위험을 줄일 뿐 모든 개인정보를 걸러 내지는 못합니다.</p></div>
+      <div class="card"><p class="en">Regulation</p><h3>근거 자료</h3><p>2026학년도 예산 편성·집행 지침서는 UWIN MCP에 들어 있습니다. 울산대 규정 MCP는 따로 연결하며, 연결하면 학교 규정 조문까지 근거로 찾습니다.</p></div>
+    </div>
+    <p class="note">배포판 1.0.0-beta.19 기준입니다. 화면은 이해를 돕는 예시이고 값은 모두 가상입니다. 목소리는 Qwen3-TTS 카론(남성)입니다. 재생: 스페이스 키 · 장면 이동: 좌우 화살표 · 전체화면: F</p>
+  </section>
+</main>
+
+<script>
+(function(){
+const IMGDATA={"qr_manual": "training-files/image_1.png", "qr_release": "training-files/image_2.png"};
+/* 4조 멘토링 모션그래픽 공용 도우미 — 캔버스 1280×720 논리 좌표.
+   색·글꼴은 DESIGN-UOU.md(UOU Green 하나, 노랑은 강조에만, 그림자·장식 그라데이션 없음). */
+const FF='Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif';
+const MONO='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const cv=document.getElementById('cv'); const ctx=cv.getContext('2d');
+/* 사진(선택): build.py가 영상 폴더 images/를 IMGDATA로 넣는다. photo(이름,x,y,w,h,{fit:'contain'|'cover',zoom,px,py,r}) */
+const IMGS={};for(const[k,src]of Object.entries(typeof IMGDATA==='undefined'?{}:IMGDATA)){const im=new Image();im.src=src;IMGS[k]=im}window.IMGS=IMGS;
+function photo(k,x,y,w,h,o={}){const im=IMGS[k];if(!im||!im.complete||!im.naturalWidth)return;const iw=im.naturalWidth,ih=im.naturalHeight;
+  const s=(o.fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih))*(o.zoom||1);const dw=iw*s,dh=ih*s;
+  const dx=x+(w-dw)/2+(o.px||0)*Math.max(0,dw-w)/2,dy=y+(h-dh)/2+(o.py||0)*Math.max(0,dh-h)/2;
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,o.r||0);ctx.clip();ctx.drawImage(im,dx,dy,dw,dh);ctx.restore();
+  return{x:Math.max(x,dx),y:Math.max(y,dy),w:Math.min(w,dw),h:Math.min(h,dh)}}
+const W=1280,H=720,PAD=64,TOP=168,BOT=596;   // 자막 자리를 위해 내용은 BOT 위까지
+const C={bg:'#FFFFFF',page:'#F7F7F5',ink:'#1A1A1A',body:'#222222',muted:'#58595B',faint:'#9EA0A2',line:'#E5E5E5',
+  brand:'#006B3C',deep:'#004D2B',light:'#2E8B57',tint:'rgba(0,107,60,.07)',tint2:'rgba(0,107,60,.14)',tint3:'rgba(0,107,60,.24)',
+  yellow:'#F2A900',ysoft:'#FFD966',red:'#E63946',on:'#FFFFFF',onSoft:'#D0D0D0',
+  code:'#1A1A1A',codeTxt:'#F0F0F0',codeDim:'#9EA0A2',codeHi:'#FFD966',codeKey:'#7FD1A3'};
+
+/* ---------- 수학 ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=p=>1-Math.pow(1-p,3);
+const inout=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const back=p=>{const c=1.6;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const lerp=(a,b,p)=>a+(b-a)*p;
+const wave=(t,f=1)=>.5-.5*Math.cos(t*Math.PI*2*f);
+
+/* ---------- 글자 ---------- */
+function setFont(size,w,mono){ctx.font=`${w||400} ${size}px ${mono?MONO:FF}`;if('letterSpacing' in ctx)ctx.letterSpacing=mono?'0px':((size>=22?-0.02*size:-0.01*size).toFixed(2)+'px')}
+function wrap(str,maxW){const out=[];for(const para of String(str).split('\n')){let line='';for(const wd of para.split(' ')){const test=line?line+' '+wd:wd;
+  if(ctx.measureText(test).width<=maxW){line=test;continue}if(line){out.push(line);line=''}
+  if(ctx.measureText(wd).width<=maxW){line=wd;continue}for(const ch of wd){const t2=line+ch;if(ctx.measureText(t2).width>maxW&&line){out.push(line);line=ch}else line=t2}}out.push(line)}return out}
+function text(str,x,y,o={}){const size=o.size||18;setFont(size,o.w,o.mono);ctx.fillStyle=o.col||C.ink;ctx.textAlign=o.align||'left';ctx.textBaseline=o.base||'top';
+  const lines=o.maxW?wrap(str,o.maxW):String(str).split('\n');const lh=size*(o.lh||1.5);const a=ctx.globalAlpha;if(o.alpha!=null)ctx.globalAlpha=a*clamp(o.alpha);
+  lines.forEach((ln,i)=>ctx.fillText(ln,x,y+i*lh));ctx.globalAlpha=a;return lines.length*lh}
+function measure(str,o={}){setFont(o.size||18,o.w,o.mono);const lines=o.maxW?wrap(str,o.maxW):String(str).split('\n');return{h:lines.length*(o.size||18)*(o.lh||1.5),w:Math.max(...lines.map(l=>ctx.measureText(l).width))}}
+/* 글자가 한 자씩 아래에서 올라오며 나타난다 */
+function kinetic(str,x,y,t,o={}){const size=o.size||34,gap=o.stagger||.022,dur=o.dur||.5;setFont(size,o.w||700,o.mono);ctx.textBaseline=o.base||'top';ctx.textAlign='left';
+  const ls=o.mono?0:(size>=22?-0.02*size:-0.01*size);if('letterSpacing' in ctx)ctx.letterSpacing='0px';const chars=[...str];const tot=ctx.measureText(str).width+ls*chars.length;const x0=o.align==='center'?x-tot/2:o.align==='right'?x-tot:x;let pre='';
+  chars.forEach((ch,i)=>{const cx=x0+ctx.measureText(pre).width+ls*i;pre+=ch;const p=ease(seg(t,i*gap,i*gap+dur));if(p>0){ctx.save();ctx.globalAlpha*=p;ctx.fillStyle=o.col||C.ink;ctx.fillText(ch,cx,y+(1-p)*size*.45);ctx.restore()}});return tot}
+/* 타자기: 글자 수만큼만 보이고 끝에 커서 */
+function typed(str,p){return str.slice(0,Math.round(str.length*clamp(p)))}
+
+/* ---------- 도형 ---------- */
+function rr(x,y,w,h,r,fill,stroke,lw,dash){if(w<=0||h<=0)return;ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.setLineDash(dash||[]);ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();ctx.setLineDash([])}}
+function alpha(a,fn){if(a<=0)return;ctx.save();ctx.globalAlpha*=clamp(a);fn();ctx.restore()}
+function pop(a,cx,cy,fn,from=.6){if(a<=0)return;const s=lerp(from,1,back(clamp(a)));ctx.save();ctx.globalAlpha*=clamp(a*1.6);ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-cx,-cy);fn();ctx.restore()}
+function rise(a,fn,dy=24){if(a<=0)return;const p=ease(clamp(a));ctx.save();ctx.globalAlpha*=p;ctx.translate(0,(1-p)*dy);fn();ctx.restore()}
+function slideX(a,fn,dx=-40){if(a<=0)return;const p=ease(clamp(a));ctx.save();ctx.globalAlpha*=p;ctx.translate((1-p)*dx,0);fn();ctx.restore()}
+function line(x1,y1,x2,y2,col,lw,p=1,dash,off){if(p<=0)return;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(lerp(x1,x2,p),lerp(y1,y2,p));ctx.setLineDash(dash||[]);ctx.lineDashOffset=off||0;ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
+function head(x,y,a,col,s=11){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s*Math.cos(a-.45),y-s*Math.sin(a-.45));ctx.lineTo(x-s*Math.cos(a+.45),y-s*Math.sin(a+.45));ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function arrow(x1,y1,x2,y2,col,lw,p=1,dash){if(p<=0)return;line(x1,y1,x2,y2,col,lw,p,dash);head(lerp(x1,x2,p),lerp(y1,y2,p),Math.atan2(y2-y1,x2-x1),col)}
+function curve(x0,y0,cx,cy,x1,y1,col,lw,p=1,dash){if(p<=0)return;ctx.beginPath();const N=40;for(let i=0;i<=N*p;i++){const u=i/N;const px=(1-u)*(1-u)*x0+2*(1-u)*u*cx+u*u*x1,py=(1-u)*(1-u)*y0+2*(1-u)*u*cy+u*u*y1;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+  ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.stroke();ctx.setLineDash([]);if(p>=1)head(x1,y1,Math.atan2(y1-cy,x1-cx),col)}
+function qpt(x0,y0,cx,cy,x1,y1,u){return[(1-u)*(1-u)*x0+2*(1-u)*u*cx+u*u*x1,(1-u)*(1-u)*y0+2*(1-u)*u*cy+u*u*y1]}
+function dot(x,y,r,fill,stroke,lw){if(r<=0)return;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke()}}
+function arc(x,y,r,a0,a1,col,lw){ctx.beginPath();ctx.arc(x,y,r,a0,a1);ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.stroke()}
+function chip(str,x,y,col,o={}){const s=o.size||14;const m=measure(str,{size:s,w:600,mono:o.mono});const h=s*1.9,w=m.w+s*1.3;
+  const xx=o.align==='right'?x-w:o.align==='center'?x-w/2:x;rr(xx,y,w,h,4,o.fill||null,o.fill?null:col,1.2);
+  text(str,xx+w/2,y+h/2,{size:s,w:600,mono:o.mono,col:o.fill?(o.tcol||C.on):col,align:'center',base:'middle'});return w}
+function card(x,y,w,h,o={}){rr(x,y,w,h,o.r||10,o.fill||C.bg,o.stroke||C.line,o.lw||1,o.dash)}
+function box(x,y,w,h,title,sub,o={}){rr(x,y,w,h,o.r||10,o.fill||C.bg,o.stroke||C.line,o.lw||1.2);
+  text(title,x+w/2,y+h/2-(sub?13:0),{size:o.ts||22,w:700,col:o.tc||C.ink,align:'center',base:'middle'});if(sub)text(sub,x+w/2,y+h/2+17,{size:o.ss||14,col:o.sc||C.muted,align:'center',base:'middle'})}
+function check(x,y,col=C.brand,s=1,p=1){if(p<=0)return;ctx.beginPath();ctx.moveTo(x-7*s,y);const q=clamp(p*2);ctx.lineTo(lerp(x-7*s,x-2*s,q),lerp(y,y+5*s,q));if(p>.5)ctx.lineTo(lerp(x-2*s,x+8*s,(p-.5)*2),lerp(y+5*s,y-6*s,(p-.5)*2));ctx.strokeStyle=col;ctx.lineWidth=2.8*s;ctx.lineCap='round';ctx.stroke();ctx.lineCap='butt'}
+function cross(x,y,col=C.red,s=1){ctx.beginPath();ctx.moveTo(x-6*s,y-6*s);ctx.lineTo(x+6*s,y+6*s);ctx.moveTo(x+6*s,y-6*s);ctx.lineTo(x-6*s,y+6*s);ctx.strokeStyle=col;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.stroke();ctx.lineCap='butt'}
+function count(t,a,b,to){return Math.round(to*ease(seg(t,a,b)))}
+/* 형광펜: 노랑 밑줄이 왼쪽에서 그어진다 */
+function marker(x,y,w,p,col=C.yellow,h=6){if(p<=0)return;rr(x,y,w*ease(clamp(p)),h,2,col)}
+/* 숫자 원 */
+function badge(n,x,y,r,fill=C.brand,col=C.on,size){dot(x,y,r,fill);text(String(n),x,y+1,{size:size||r*1.05,w:700,col,align:'center',base:'middle'})}
+
+/* ---------- 배경 ---------- */
+function backdrop(T,dark){const off=(T*8)%44;ctx.fillStyle=dark?'rgba(255,255,255,.07)':'rgba(0,107,60,.08)';
+  for(let x=-44+off;x<W+44;x+=44)for(let y=-44+off*.5;y<H+44;y+=44)ctx.fillRect(x,y,2,2)}
+function rings(cx,cy,T,col='rgba(255,255,255,.12)'){for(let k=0;k<3;k++){const r=90+k*70,a=T*(.25+k*.12)*(k%2?-1:1);arc(cx,cy,r,a,a+Math.PI*(1.1+.3*k),col,k===1?3:2)}}
+
+/* ---------- 화면 소품 ---------- */
+function browserWin(x,y,w,h,url,o={}){rr(x,y,w,h,10,o.fill||C.bg,o.stroke||C.line,o.lw||1.4);rr(x+.7,y+.7,w-1.4,36,[10,10,0,0],o.bar||C.page,null);
+  for(let i=0;i<3;i++)dot(x+18+i*15,y+18,4.5,o.dots||'#D9D9D9');rr(x+70,y+8,w-90,21,10.5,C.bg,C.line,1);
+  if(url!=null){const s=o.urlP==null?url:typed(url,o.urlP);text(s,x+84,y+18.5,{size:12,col:C.muted,base:'middle',mono:true});
+    if(o.urlP!=null&&o.urlP<1)rr(x+84+measure(s,{size:12,mono:true}).w+1,y+12,1.5,13,0,C.ink)}
+  line(x,y+36,x+w,y+36,o.stroke||C.line,1)}
+function terminal(x,y,w,h,title){rr(x,y,w,h,10,C.code,null);for(let i=0;i<3;i++)dot(x+18+i*15,y+17,4.5,'#3A3A3A');if(title)text(title,x+w/2,y+17,{size:12,col:C.codeDim,align:'center',base:'middle'})}
+function pointer(x,y,press=0,col=C.ink){ctx.save();ctx.translate(x,y);const s=1-press*.18;ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,22);ctx.lineTo(6,17);ctx.lineTo(10,26);ctx.lineTo(14,24);ctx.lineTo(10,15.5);ctx.lineTo(17,15.5);ctx.closePath();
+  ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=C.on;ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
+function ripple(x,y,p,col='0,107,60'){if(p<=0||p>=1)return;dot(x,y,6+34*ease(p),null,`rgba(${col},${.7*(1-p)})`,3);dot(x,y,4+14*ease(p),`rgba(${col},${.25*(1-p)})`)}
+/* 커서 경로: keys=[[시각,x,y],...] → 그 시각의 위치 */
+function along(keys,t){if(t<=keys[0][0])return[keys[0][1],keys[0][2]];for(let i=1;i<keys.length;i++){const[a,x0,y0]=keys[i-1],[b,x1,y1]=keys[i];if(t<=b){const p=inout(seg(t,a,b));return[lerp(x0,x1,p),lerp(y0,y1,p)]}}const k=keys[keys.length-1];return[k[1],k[2]]}
+/* 선을 따라 흐르는 데이터 점(꼬리 포함) */
+function packet(x1,y1,x2,y2,p,col=C.brand,r=5){if(p<=0||p>=1)return;for(let k=5;k>=0;k--){const q=p-k*.035;if(q<0)continue;alpha(1-k/6,()=>dot(lerp(x1,x2,q),lerp(y1,y2,q),r-k*.5,col))}}
+function packetQ(pts,p,col=C.brand,r=5){if(p<=0||p>=1)return;for(let k=5;k>=0;k--){const q=p-k*.035;if(q<0)continue;const[x,y]=qpt(...pts,q);alpha(1-k/6,()=>dot(x,y,r-k*.5,col))}}
+/* 반복 흐름: 주기 per초마다 0→1 */
+const loopP=(t,per,ofs=0)=>((t+ofs)%per)/per;
+/* 코드 타자: lines=[[[글자,색],...],...] cps=초당 글자 */
+function codeType(lines,x,y,t,o={}){const size=o.size||16,lh=size*(o.lh||1.7),cps=o.cps||38;setFont(size,400,true);ctx.textBaseline='top';ctx.textAlign='left';
+  let budget=Math.max(0,t)*cps,last=null,done=true;
+  lines.forEach((segs,li)=>{let cx=x;const cy=y+li*lh;if(budget<=0){done=false;return}for(const[s,col]of segs){if(budget<=0){done=false;break}const n=Math.min(s.length,Math.floor(budget));const part=s.slice(0,n);
+      ctx.fillStyle=col||C.codeTxt;ctx.fillText(part,cx,cy);cx+=ctx.measureText(part).width;budget-=s.length;last=[cx,cy]}budget-=2});
+  if(last&&(!done||o.caret)&&Math.floor(t*2.4)%2===0)rr(last[0]+2,last[1]+1,size*.55,size*1.15,1,C.codeHi);return done}
+function codeLen(lines){return lines.reduce((a,l)=>a+l.reduce((b,s)=>b+s[0].length,0)+2,0)}
+/* 아이콘(간단한 선 그림) */
+function icon(name,x,y,s=1,col=C.brand){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  if(name==='lock'){ctx.roundRect(-11,-2,22,18,3);ctx.stroke();ctx.beginPath();ctx.arc(0,-2,7,Math.PI,0);ctx.stroke()}
+  else if(name==='warn'){ctx.moveTo(0,-13);ctx.lineTo(14,12);ctx.lineTo(-14,12);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(0,4);ctx.stroke();dot(0,8,1.6,col)}
+  else if(name==='doc'){ctx.moveTo(-9,-13);ctx.lineTo(4,-13);ctx.lineTo(10,-7);ctx.lineTo(10,13);ctx.lineTo(-9,13);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-4,-2);ctx.lineTo(5,-2);ctx.moveTo(-4,4);ctx.lineTo(5,4);ctx.stroke()}
+  else if(name==='clock'){ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(0,0);ctx.lineTo(5,3);ctx.stroke()}
+  else if(name==='code'){ctx.moveTo(-6,-8);ctx.lineTo(-13,0);ctx.lineTo(-6,8);ctx.moveTo(6,-8);ctx.lineTo(13,0);ctx.lineTo(6,8);ctx.stroke()}
+  else if(name==='play'){ctx.moveTo(-6,-10);ctx.lineTo(10,0);ctx.lineTo(-6,10);ctx.closePath();ctx.stroke()}
+  else if(name==='search'){ctx.arc(-2,-2,8,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(4,4);ctx.lineTo(11,11);ctx.stroke()}
+  else if(name==='user'){ctx.arc(0,-5,6,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,13,11,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
+  else if(name==='bot'){ctx.roundRect(-11,-8,22,17,4);ctx.stroke();dot(-4,0,2,col);dot(4,0,2,col);ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(0,-13);ctx.stroke();dot(0,-14,2,col)}
+  else if(name==='globe'){ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,5,12,0,0,Math.PI*2);ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.stroke()}
+  else if(name==='plug'){ctx.roundRect(-9,-4,18,14,3);ctx.stroke();ctx.beginPath();ctx.moveTo(-4,-4);ctx.lineTo(-4,-11);ctx.moveTo(4,-4);ctx.lineTo(4,-11);ctx.moveTo(0,10);ctx.lineTo(0,15);ctx.stroke()}
+  else if(name==='folder'){ctx.moveTo(-13,-9);ctx.lineTo(-4,-9);ctx.lineTo(-1,-5);ctx.lineTo(13,-5);ctx.lineTo(13,11);ctx.lineTo(-13,11);ctx.closePath();ctx.stroke()}
+  else if(name==='pen'){ctx.moveTo(-10,10);ctx.lineTo(-8,3);ctx.lineTo(6,-11);ctx.lineTo(11,-6);ctx.lineTo(-3,8);ctx.closePath();ctx.stroke()}
+  else if(name==='git'){dot(-6,-8,3,null,col,2.2);dot(-6,9,3,null,col,2.2);dot(7,-2,3,null,col,2.2);ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-6,6);ctx.moveTo(7,1);ctx.quadraticCurveTo(7,7,-3,8);ctx.stroke()}
+  else if(name==='phone'){ctx.roundRect(-8,-13,16,26,3);ctx.stroke();ctx.beginPath();ctx.moveTo(-2,9);ctx.lineTo(2,9);ctx.stroke()}
+  else if(name==='eye'){ctx.moveTo(-13,0);ctx.quadraticCurveTo(0,-12,13,0);ctx.quadraticCurveTo(0,12,-13,0);ctx.stroke();dot(0,0,3.5,col)}
+  else if(name==='camera'){ctx.roundRect(-12,-7,24,17,3);ctx.stroke();ctx.beginPath();ctx.arc(0,2,5,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(-3,-11);ctx.lineTo(3,-11);ctx.lineTo(5,-7);ctx.stroke()}
+  else if(name==='list'){for(let i=0;i<3;i++){dot(-9,-7+i*7,1.8,col);ctx.moveTo(-4,-7+i*7);ctx.lineTo(11,-7+i*7)}ctx.stroke()}
+  else if(name==='keyboard'){ctx.roundRect(-13,-8,26,16,3);ctx.stroke();ctx.beginPath();for(let i=0;i<4;i++){ctx.moveTo(-8+i*5.3,-2);ctx.lineTo(-7+i*5.3,-2)}ctx.moveTo(-6,4);ctx.lineTo(6,4);ctx.stroke()}
+  else if(name==='cursor'){ctx.restore();ctx.save();pointer(x-6,y-10,0,col);}
+  ctx.restore()}
+/* 두 색 사이 */
+function mix(a,b,p){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],clamp(p)))).join(',')+')'}
+/* 작은 화면 견본: 제목 줄, 글 줄, 버튼 */
+function mock(x,y,w,h,col,r,o={}){rr(x,y,w,h,8,C.bg,C.line,1.2);rr(x+.6,y+.6,w-1.2,22,[8,8,0,0],C.page);for(let i=0;i<3;i++)dot(x+12+i*10,y+11,3,'#D9D9D9');
+  rr(x+14,y+36,w*.55,12,3,o.head||C.ink);for(let k=0;k<3;k++)rr(x+14,y+58+k*13,(w-28)*(k===2?.5:.85),6,3,C.line);rr(x+14,y+h-40,w*.42,26,r,col);if(o.badge)rr(x+w-60,y+36,44,16,r,o.badge)}
+
+/* ---------- 공용 장면 틀 ---------- */
+const S=[];
+/* 머리: 태그가 미끄러져 들어오고, 초록 막대가 자라고, 제목이 한 자씩 */
+function header(t,tag,title){slideX(seg(t,0,.4),()=>chip(tag,PAD,44,C.brand,{size:14}),-30);
+  rr(PAD,88,6,46*ease(seg(t,.1,.5)),3,C.brand);kinetic(title,PAD+22,88,t-.2,{size:38,w:700})}
+
+/* 표지: 진초록 바탕, 오른쪽 초록 패널 안에서 o.art가 움직인다 */
+function coverScene(o){return{name:'표지',title:o.title,dur:o.dur||9,dark:true,draw(t,T){const D=this.dur;
+  const pp=ease(seg(t,0,.9));ctx.fillStyle=C.brand;ctx.fillRect(lerp(W,860,pp),0,W-860,H);
+  alpha(pp,()=>rings(1050,320,T,'rgba(255,255,255,.10)'));
+  ctx.save();ctx.beginPath();ctx.rect(860,0,W-860,H);ctx.clip();o.art(t,D,T);ctx.restore();
+  slideX(seg(t,.2,.7),()=>text(o.tag,PAD,64,{size:15,w:700,col:C.onSoft}),-30);
+  pop(seg(t,.5,1),PAD+60,214,()=>chip(o.badge,PAD,198,C.yellow,{size:15,fill:C.yellow,tcol:C.ink}));
+  kinetic(o.h1,PAD,246,t-.7,{size:84,w:700,col:C.on,stagger:.04});
+  rise(seg(t,1.5,2.2),()=>text(o.sub,PAD,360,{size:30,col:C.on}));
+  marker(PAD,406,measure(o.sub,{size:30}).w,seg(t,2.1,3));
+  alpha(seg(t,2.6,3.2),()=>text(o.date,PAD,520,{size:16,col:C.onSoft}))}}}
+
+/* 장 구분: 큰 번호 윤곽, 도는 고리, 네 칸 진행 표시 */
+function chapterScene(n,title,sub,name){return{name:name||title,title,dur:5,dark:true,draw(t,T){
+  const p=ease(seg(t,0,1));const num=String(n).padStart(2,'0');
+  ctx.save();ctx.globalAlpha*=p;setFont(430,700);ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.16)';
+  ctx.strokeText(num,W-40+(1-p)*120,H*.47);ctx.restore();
+  alpha(p,()=>rings(W-300,H*.47,T));
+  for(let k=1;k<=4;k++){const x=PAD+(k-1)*58,y=196;rr(x,y,46,6,3,k<n?C.on:'rgba(255,255,255,.22)');if(k===n)rr(x,y,46*ease(seg(t,.3,1.1)),6,3,C.yellow)}
+  kinetic(num,PAD,226,t-.15,{size:64,col:C.yellow});
+  kinetic(title,PAD,306,t-.35,{size:64,col:C.on,stagger:.03});
+  rise(seg(t,1.1,1.7),()=>text(sub,PAD,402,{size:26,col:C.onSoft}))}}}
+
+/* 목차: 네 줄, 말하는 줄에 초록 띠가 머문다 */
+function agendaScene(items,o={}){return{name:'목차',title:'오늘의 순서',dur:o.dur||12,draw(t){const D=this.dur;header(t,'AGENDA','오늘의 순서');
+  const y0=176,rh=100;line(PAD+30,y0+rh/2,PAD+30,y0+rh/2+rh*3,C.line,3);
+  line(PAD+30,y0+rh/2,PAD+30,y0+rh/2+rh*3,C.brand,3,ease(seg(t,D*.1,D*.85)));
+  items.forEach(([h,d],i)=>{const a=seg(t,.4+i*.15,1+i*.15);const s0=D*(.12+i*.2),s1=D*(.32+i*.2);
+    const act=i<items.length-1?seg(t,s0,s0+.4)-seg(t,s1,s1+.4):seg(t,s0,s0+.4);const y=y0+i*rh;
+    slideX(a,()=>{alpha(act,()=>rr(PAD+64,y+10,W-2*PAD-64,rh-20,10,C.tint));
+      dot(PAD+30,y+rh/2,18+4*act,act>.5?C.brand:C.bg,C.brand,3);text(String(i+1),PAD+30,y+rh/2+1,{size:16,w:700,col:act>.5?C.on:C.brand,align:'center',base:'middle'});
+      text(h,PAD+96,y+rh/2,{size:30,w:700,base:'middle',col:act>.5?C.brand:C.ink});text(d,PAD+560,y+rh/2,{size:20,col:C.muted,base:'middle'})})})}}}
+
+/* 정리: 세 줄 + 실습 카드 + 끝에 색종이 */
+function summaryScene(items,practice,url,o={}){return{name:'정리',title:'오늘 기억할 세 가지',dur:o.dur||22,draw(t,T){const D=this.dur;header(t,'정리','오늘 기억할 세 가지');
+  items.forEach((s,i)=>{const a=seg(t,D*(.06+i*.16),D*(.06+i*.16)+.7);const y=186+i*112;
+    rise(a,()=>{pop(a,PAD+26,y+26,()=>badge(i+1,PAD+26,y+26,24));text(s,PAD+70,y+8,{size:23,w:600,maxW:600,lh:1.5})})});
+  const pa=seg(t,D*.6,D*.6+.8);const x=780,y=186,w=W-PAD-x,h=300;
+  rise(pa,()=>{card(x,y,w,h,{stroke:C.brand,lw:2});chip('실습 과제',x+28,y+28,C.yellow,{size:15,fill:C.yellow,tcol:C.ink});
+    text(practice,x+28,y+84,{size:21,w:600,maxW:w-56,lh:1.55});text(url,x+28,y+h-46,{size:15,mono:true,col:C.brand})});
+  const cp=seg(t,D*.82,D);if(cp>0)for(let k=0;k<46;k++){const sx=(k*97)%W,sp=60+(k*37)%90,col=[C.brand,C.yellow,C.light,C.deep][k%4];
+    const yy=-20+cp*(H+60)*(sp/100)*1.6-(k%7)*30;if(yy<-10||yy>H)continue;ctx.save();ctx.translate(sx+Math.sin(T*2+k)*14,yy);ctx.rotate(T*2+k);ctx.fillStyle=col;ctx.globalAlpha*=.85;ctx.fillRect(-5,-3,10,6);ctx.restore()}}}}
+
+const ADUR=[6.12, 6.66, 11.25, 9.59, 10.57, 20.61, 15.19, 20.27, 14.78, 9.66, 7.14, 12.39, 7.81, 18.03, 19.98, 14.84, 17.43, 20.16, 10.84, 12.45];
+const NTXT=["안녕하세요. 오늘은 UWIN 업무를 말로 시키는 도구, UWIN MCP의 사용법을 안내해 드리겠습니다.", "순서는 네 가지입니다. 도구를 알아보고, 설치하고, 말로 시켜 본 다음, 내 도구를 직접 만듭니다.", "MCP는 AI 앱에 도구를 연결하는 표준 규격입니다. UWIN MCP를 연결하면, AI가 내 PC에서 UWIN 화면을 열고, 나 대신 조회하고 입력합니다.", "화면을 움직이는 기본 엔진은 마이크로소프트가 만든 플레이라이트입니다. 사람처럼 브라우저를 열어 누르고 입력하는, 누구나 쓸 수 있는 공개 도구입니다.", "준비물은 세 가지입니다. 노드 JS 20 버전 이상, 연결할 AI 앱 하나, 그리고 본인의 UWIN 계정입니다. 오늘은 모두 준비되어 있으니 걱정하지 않으셔도 됩니다.", "설치는 네 걸음입니다. 깃허브에서 내 운영체제용 zip 파일을 받아 압축을 풉니다. 윈도우는 설치 파일을 더블클릭하고, 맥은 터미널에 배시를 입력한 뒤 설치 파일을 끌어다 놓습니다. 클로드를 끄라는 안내가 나오면 완전히 종료하고 엔터를 누르세요. 설치를 마치면, AI 앱을 다시 실행해 주세요.", "잘 모르겠으면 클로드에게 맡기세요. 클로드 데스크탑의 코드 세션에 내 운영체제에 맞는 zip 파일을 넣고, 이 추천 프롬프트를 붙여 넣으면 됩니다. 설치가 끝나면 클로드를 완전히 종료하고, 알려 준 연결 명령을 터미널에서 한 번 실행하세요.", "첫마디는 이렇게 해 보세요. 내 업무 지도 새로고침해 줘. 이것이 첫 단계, L1입니다. 직접 로그인하면 내 소속과 메뉴, 예산부서를 읽어 옵니다. 전체 지도는 약 40분이 걸리니 쉬는 시간에 돌리세요. 이 지도는 서버나 외부가 아니라, 온전히 내 PC의 UWIN MCP 폴더에만 저장됩니다.", "이제 업무를 시켜 보겠습니다. 다음 주 수요일 회의비 품의 올려 줘. 여섯 명, 한 사람에 2만 원. AI가 예산을 확인하고 확정 요약을 보여 줍니다. 내용을 읽고 승인하면, UWIN 화면이 열리고 자동으로 입력해 작성 상태로 저장합니다.", "잘 시키는 요령은 간단합니다. 언제, 무엇을, 몇 명이, 얼마에. 이 네 가지를 함께 말하세요. 빠진 것이 있으면 AI가 되묻습니다.", "바로 쓸 수 있는 도구는 마흔네 가지입니다. 품의와 예산, 출장부터 그룹웨어 조회까지, 말로 부르면 됩니다.", "업무는 근거를 갖고 처리합니다. 2026학년도 예산지침은 이미 들어 있습니다. 소개한 규정 MCP를 함께 연결하면, 학교 규정까지 찾아 근거를 보이고 UWIN 업무를 실행합니다.", "꼭 지킬 것이 있습니다. 자동화는 저장까지만 하고, 결재는 항상 사람이 합니다. 승인하기 전에는 확정 요약을 끝까지 읽어 주세요.", "UWIN에서 읽은 내용을 AI에게 넘기기 전에, 주민등록번호와 카드번호, 전화번호, 이메일은 자동으로 마스킹합니다. 품의의 참석자와 지급대상도 보여 주지 않고, 비밀번호는 저장하지 않습니다. 이름이나 금액은 그대로 전달되니, 민감한 내용은 한 번 더 확인하세요.", "해커톤의 핵심은 여기부터입니다. 목록에 없는 업무는 직접 만듭니다. L1, L2, L3의 L은 레벨, 곧 깊이를 뜻하고, 숫자가 클수록 더 깊이 들어갑니다. L1은 전체 메뉴를 훑어 지도를 만들고, L2는 화면 하나의 구조를 읽고, L3는 실제로 저장해 보며 검증합니다.", "만드는 일도 말로 합니다. 클로드 데스크탑의 코드 세션에서 UWIN MCP 폴더를 열고, 세미나실 신청 도구를 만들어 달라고 부탁하세요. 화면 찾기부터 구조 읽기, 도구 만들기까지, 필요한 명령은 클로드가 대신 실행합니다.", "가장 중요한 것이 L3입니다. 코드가 만들어졌다고 완성이 아닙니다. 제목에 테스트, 삭제예정이라고 적고, 적은 금액으로 실제로 저장합니다. 목록에서 값을 확인하고, 내가 만든 한 건만 삭제합니다. 이 왕복을 통과해야 믿고 쓸 수 있는 내 도구가 됩니다.", "이렇게 만든 도구는 가볍습니다. 다음부터 AI는 말뜻만 이해하고, 실행은 검증된 스크립트가 합니다. 그래서 화면을 매번 보며 움직이는 컴퓨터 유즈 방식보다 토큰이 덜 듭니다. UWIN 화면이 바뀌면, 멈춰서 화면 사진과 오류를 남깁니다. 그리고 구조를 파악해서 수정할지 AI가 물어봅니다.", "잘 만든 도구는 혼자 쓰지 마세요. 공유 묶음을 만들어 달라고 말하면 됩니다. 동료에게 전하면 바로 쓸 수 있고, 제작자에게 보내면 검토를 거쳐 다음 배포판에 담을 수 있습니다.", "정리하겠습니다. 말로 시키고, 요약을 확인하고, 결재는 직접 합니다. 이제 여러분 차례입니다. 매번 반복하던 업무 하나를 골라, L3 검증까지 직접 해 보세요. 감사합니다."];
+/* 글꼴에 넣을 글자(추천 프롬프트): [
+ {
+  "id": "install",
+  "title": "설치 추천 프롬프트",
+  "where": "Claude Desktop의 코드 세션에 내 운영체제용 zip 파일을 넣고 붙여 넣으세요.",
+  "text": "첨부한 zip으로 UWIN MCP를 설치해 줘.\n1. 다운로드 폴더에 압축을 풀고, 풀린 UWIN-MCP 폴더에서 node scripts/install.mjs 를 실행해. Node.js 20 이상이 없으면 먼저 알려 줘.\n2. 끝나면 [5/5] 설치 확인 결과를 보여 줘. 여기에 ✗ 줄이 있으면 원인을 찾아 고쳐 줘.\n3. Claude Desktop 연결은 지금 앱이 켜져 있어서 건너뛰는 것이 정상이야. 네가 Claude를 끄거나 설정 파일을 직접 고치지는 마.\n4. 마지막에, 내가 Claude를 완전히 종료한 뒤 터미널(윈도우는 명령 프롬프트)에 붙여 넣을 연결 명령 한 줄을 알려 줘."
+ },
+ {
+  "id": "make",
+  "title": "도구 만들기 추천 프롬프트",
+  "where": "Claude Desktop의 코드 세션에서 홈 폴더의 UWIN-MCP 폴더를 열고, [ ] 안을 내 업무로 바꿔 붙여 넣으세요.",
+  "text": "내 업무 도구를 하나 만들자. 자동화할 화면은 [세미나실 사용 신청]이고, 이 도구로 [날짜와 시간을 말하면 신청서를 작성]하고 싶어.\n1. 먼저 AGENTS.md와 custom/README.md를 읽고 그 규칙을 지켜 줘.\n2. (L1) 내 업무 지도에서 이 화면을 찾아, 맞는 화면인지 나에게 확인해 줘. 지도가 없으면 먼저 만들자고 알려 줘.\n3. (L2) 그 화면의 구조를 읽기 전용으로 조사해서, 꼭 입력할 항목을 표로 정리해 줘.\n4. custom/ 폴더에 목록 조회, 확정 요약, 저장, 테스트 건 삭제 도구를 새 파일로 만들어 줘. 저장은 '작성' 상태까지만 하고, 결재·상신·제출 버튼은 넣지 마. 원래 있던 파일은 고치지 마.\n5. 다 만들면 AI 앱을 다시 켜라고 알려 줘. 다시 켠 뒤에 (L3) 검증을 하자.\n필요한 명령은 네가 직접 실행하고, 로그인 창이 뜨면 내가 로그인할게."
+ },
+ {
+  "id": "l3",
+  "title": "L3 검증 추천 프롬프트",
+  "where": "만든 도구를 custom/ 폴더에 넣고 AI 앱을 다시 켠 뒤, 도구 이름을 바꿔 붙여 넣으세요.",
+  "text": "방금 만든 my_○○ 도구로 L3 검증을 하자.\n1. 제목에 \"[테스트] 삭제예정\"을 넣고 적은 금액으로 확정 요약을 보여 줘. 내가 승인하면 '작성' 상태로 저장해.\n2. 목록에서 저장된 건을 찾아 제목·금액·부서가 요약과 같은지 대조해 줘.\n3. 삭제 대상이 내가 만든 그 1건뿐인지 확인해서 보여 주고, 내가 승인하면 삭제해.\n4. 목록에서 사라졌는지 다시 확인하고, 단계별 결과를 표로 정리해 줘.\n결재·상신·제출 버튼은 누르지 마."
+ },
+ {
+  "id": "fix",
+  "title": "고치기 추천 프롬프트",
+  "where": "UWIN 화면이 바뀌어 도구가 멈췄을 때, UWIN-MCP 폴더를 연 코드 세션에 붙여 넣으세요.",
+  "text": "my_○○ 도구가 멈췄어. 오류 문구는 이거야: [오류 문구 붙여 넣기]\n1. 이 화면의 구조를 읽기 전용으로 다시 조사해서(L2), 예전과 달라진 곳을 알려 줘.\n2. 달라진 곳에 맞게 custom/ 폴더의 코드를 고쳐 줘. AGENTS.md 규칙은 그대로 지켜 줘.\n3. AI 앱을 다시 켜라고 알려 줘. 다시 켠 뒤 테스트 건으로 저장·확인·삭제까지 L3 검증을 다시 하자."
+ }
+] 막힐 때 확인할 세 가지 도구가 안 보인다 앱을 완전히 종료했다가 다시 켭니다 창 닫기 메뉴 못 찾는다 “ ” 로그아웃 말하거나 새로고침해줘 라고 그래도 되면 오류 문구를 에게 붙여 넣고 물어보세요 추천 프롬프트 복사했습니다 글자를 선택해 복사하세요 */
+/* ---------- 장면: 해커톤 교육 — UWIN MCP 사용법 (20장면) ----------
+   make.py가 맨 앞에 ADUR(음성 길이)를 넣는다. 화면은 모두 예시이며 값은 가상. 시각은 음성 기준 초(at=음성 시작 뒤 초). */
+const PART={1:'01 · 어떤 도구인가',2:'02 · 설치와 연결',3:'03 · 말로 시키기',4:'04 · 내 도구 만들기'};
+const hdr=(t,p,title)=>header(t,PART[p],title);
+const on=(t,at,d=.5)=>seg(t,.6+at,.6+at+d);   // 음성 at초에 나타남
+/* 대본에서 그 문구가 나오는 때(초) — make.py가 넣는 NTXT(대본)과 ADUR로 글자 비율 계산. 대본을 고쳐도 따라간다 */
+const cue=(n,str,d=0)=>{const i=NTXT[n-1].indexOf(str);if(i<0)throw Error('대본에 없는 문구: '+n+' '+str);return i/NTXT[n-1].length*(ADUR[n-1]||20)+d};
+function band(str,x,y,w,a,o={}){rise(a,()=>{const h=measure(str,{size:o.size||20,maxW:w-40,lh:1.45}).h+24;rr(x,y,w,h,10,o.fill||C.tint);text(str,o.center?x+w/2:x+20,y+12,{size:o.size||20,w:700,col:o.col||C.deep,maxW:w-40,lh:1.45,align:o.center?'center':'left'})})}
+function say(str,x,y,w,o={}){const s=o.size||18,h=measure(str,{size:s,w:600,maxW:w-36,lh:1.5}).h+22;rr(x,y,w,h,14,o.fill||C.brand,o.stroke);text(str,x+18,y+12,{size:s,w:600,col:o.col||C.on,maxW:w-36,lh:1.5});return h}
+/* 목록 아이콘 — 공용 icon('list')는 점을 찍을 때 선 경로가 끊겨 여기서 따로 그린다 */
+function ico(name,x,y,sc=1,col=C.brand){if(name!=='list')return icon(name,x,y,sc,col);for(let i=0;i<3;i++){const yy=y+(-8+i*8)*sc;dot(x-10*sc,yy,2*sc,col);line(x-4*sc,yy,x+12*sc,yy,col,2.4*sc)}}
+function field(x,y,w,label,val,p){text(label,x,y+18,{size:14,w:600,col:C.muted,base:'middle'});rr(x+92,y,w-92,36,5,C.bg,p>0&&p<1?C.brand:C.line,p>0&&p<1?2:1.2);const s=typed(val,p);text(s,x+106,y+19,{size:16,w:600,base:'middle'});if(p>0&&p<1)rr(x+109+measure(s,{size:16,w:600}).w,y+9,2,18,0,C.brand)}
+
+/* S01 표지 */
+S.push(coverScene({title:'UWIN MCP 사용법',tag:'울산대학교 · 해커톤 교육',badge:'사용 안내',h1:'UWIN MCP 사용법',sub:'말로 시키고, 확인하고, 저장한다',date:'배포판 1.0.0-beta.19 기준',dur:8,
+  art(t,D,T){const a=seg(t,.8,1.4),b=seg(t,1.8,2.3),c=seg(t,2.4,2.9);
+    pop(a,1070,176,()=>{rr(950,136,240,80,16,C.on);text('회의비 품의 올려줘',1070,177,{size:20,w:700,col:C.deep,align:'center',base:'middle'});ctx.beginPath();ctx.moveTo(1000,214);ctx.lineTo(990,236);ctx.lineTo(1026,214);ctx.fillStyle=C.on;ctx.fill()});
+    arrow(1070,248,1070,298,'rgba(255,255,255,.75)',3,b);
+    pop(c,1070,420,()=>{browserWin(920,310,300,230,'UWIN',{stroke:C.on});for(let i=0;i<4;i++){const y=364+i*32,p=ease(seg(t,3+i*.45,3.5+i*.45));rr(940,y,60,12,3,C.line);rr(1012,y-5,186,22,4,null,C.line,1.2);rr(1018,y,170*p*[.8,.55,.95,.6][i],12,3,C.tint3)}
+      const k=seg(t,5,5.4);pop(k,1160,512,()=>{rr(1122,496,76,30,5,C.yellow);text('저장',1160,512,{size:15,w:700,align:'center',base:'middle'})})})}}));
+
+/* S02 순서 */
+S.push(agendaScene([['어떤 도구인가','AI 앱이 UWIN을 대신 조작한다'],['설치와 연결','네 걸음, 또는 클로드에게 맡기기'],['말로 시키기','실제 흐름과 요령, 보안'],['내 도구 만들기','L1 지도 → L2 구조 → L3 검증']],{dur:13}));
+
+/* S03 연결 */
+S.push({name:'어떤 도구',title:'AI에 UWIN을 연결하다',dur:14,draw(t,T){hdr(t,1,'AI에 UWIN을 연결하다');
+  const y=220,h=210,L=[['bot','AI 앱','Claude · Codex · Gemini CLI',.6],['plug','UWIN MCP','내 PC에서 도는 연결 도구',4],['globe','UWIN 화면','조회 · 입력 · 저장',6.4]],w=300,gap=(W-2*PAD-w*3)/2;
+  L.forEach(([ic,a,b,at],i)=>{const x=PAD+i*(w+gap),m=i===1;pop(on(t,at),x+w/2,y+h/2,()=>{rr(x,y,w,h,14,m?C.brand:C.bg,m?null:C.brand,1.6);dot(x+w/2,y+66,36,m?'rgba(255,255,255,.14)':C.tint);ico(ic,x+w/2,y+66,1.5,m?C.on:C.brand);text(a,x+w/2,y+118,{size:28,w:700,col:m?C.on:C.ink,align:'center'});text(b,x+w/2,y+166,{size:16,col:m?C.onSoft:C.muted,align:'center'})})});
+  [0,1].forEach(i=>{const x=PAD+w+i*(w+gap)+10,x2=x+gap-20,p=on(t,i?6.6:4.4);arrow(x,y+88,x2,y+88,C.brand,3,p);arrow(x2,y+124,x,y+124,C.faint,2.4,on(t,8));if(p>=1)packet(x,y+88,x2,y+88,loopP(T,1.5,i*.5),C.yellow,5);
+    alpha(p,()=>text(i?'대신 조작':'부탁',(x+x2)/2,y+58,{size:15,w:700,col:C.brand,align:'center'}));alpha(on(t,8),()=>text('결과',(x+x2)/2,y+134,{size:15,w:700,col:C.muted,align:'center'}))});
+  band('예) “회의비 잔액 얼마 남았어?”',PAD,476,W-2*PAD,on(t,8.6),{fill:C.deep,col:C.on,size:24,center:true})}});
+
+/* S04 엔진 */
+S.push({name:'엔진',title:'화면을 움직이는 엔진, Playwright',draw(t,T){hdr(t,1,'화면을 움직이는 엔진, Playwright');const q=(x,d)=>cue(4,x,d),op=q('사람처럼'),y=172;
+  rise(on(t,.3),()=>{rr(PAD,y,440,300,16,C.brand);icon('cursor',PAD+58,y+62,2,C.on);text('Playwright',PAD+36,y+112,{size:46,w:700,col:C.on});text('UWIN MCP의 기본 엔진',PAD+36,y+180,{size:20,col:C.onSoft});alpha(on(t,q('마이크로소프트')),()=>{rr(PAD+36,y+226,238,44,8,C.yellow);text('만든 곳 Microsoft',PAD+155,y+249,{size:21,w:700,align:'center',base:'middle'})})});
+  const bx=PAD+468,bw=W-PAD-bx;rise(on(t,1.4),()=>{browserWin(bx,y,bw,300,'UWIN',{});
+    [['제목','학과 운영 회의비'],['금액','120,000']].forEach(([a,b],i)=>field(bx+32,y+66+i*58,bw-64,a,b,on(t,op+1.2+i*.7,.6)));
+    const k=on(t,op+3,.3);rr(bx+bw-140,y+206,108,46,6,k>0?C.brand:C.line);text('저장',bx+bw-86,y+230,{size:19,w:700,col:k>0?C.on:C.muted,align:'center',base:'middle'});
+    const[px,py]=along([[.6+op,bx+90,y+262],[.6+op+1,bx+190,y+86],[.6+op+1.9,bx+190,y+144],[.6+op+2.9,bx+bw-84,y+232]],t);alpha(on(t,op-.3,.3),()=>pointer(px,py,on(t,op+3,.2)-on(t,op+3.2,.2)));ripple(bx+bw-86,y+230,on(t,op+3.1,.7))});
+  const gap=20,w=(W-2*PAD-gap*2)/3;[['globe','브라우저를 연다','자동화 전용 Chromium',op+.2],['cursor','누르고 입력한다','사람이 하는 조작 그대로',op+1.2],['code','누구나 쓰는 공개 도구','오픈소스 (Apache-2.0)',q('누구나')]].forEach(([ic,a,b,at],i)=>{const x=PAD+i*(w+gap);rise(on(t,at),()=>{card(x,492,w,92,{r:14,stroke:C.brand,lw:1.6});dot(x+46,538,27,C.tint);ico(ic,x+46,538,1.05,C.brand);text(a,x+88,508,{size:21,w:700});text(b,x+88,542,{size:16,col:C.muted})})})}});
+
+/* S05 준비물 */
+S.push({name:'준비물',title:'준비물 세 가지',draw(t){hdr(t,2,'준비물 세 가지');const q=(x,d)=>cue(5,x,d),ok=q('오늘은 모두',.3);
+  const L=[['code','Node.js 20 이상','UWIN MCP를 돌리는 프로그램',q('노드')],['bot','AI 앱 하나','Claude Desktop · Claude Code · Codex · Gemini CLI',q('연결할')],['user','본인 UWIN 계정','로그인은 창에서 직접',q('본인의')]],gap=24,w=(W-2*PAD-gap*2)/3,y=184,h=250;
+  L.forEach(([ic,a,b,at],i)=>{const x=PAD+i*(w+gap);rise(on(t,at),()=>{card(x,y,w,h,{r:14,stroke:C.brand,lw:1.6});badge(i+1,x+34,y+36,18);dot(x+w/2,y+84,38,C.tint);ico(ic,x+w/2,y+84,1.5,C.brand);text(a,x+w/2,y+138,{size:26,w:700,align:'center'});text(b,x+w/2,y+180,{size:16,col:C.muted,align:'center',maxW:w-40,lh:1.4})});
+    pop(on(t,ok+i*.2,.35),x+w-54,y+36,()=>chip('준비됨',x+w-20,y+22,C.ink,{size:15,fill:C.yellow,tcol:C.ink,align:'right'}))});
+  rise(on(t,ok),()=>{const y2=462;rr(PAD,y2,W-2*PAD,108,14,C.brand);check(PAD+56,y2+54,C.on,2.2,on(t,ok+.3));text('오늘은 모두 준비되어 있습니다',PAD+96,y2+20,{size:30,w:700,col:C.on});text('걱정하지 말고 따라오세요. 나중에 내 PC에 설치할 때만 확인하면 됩니다',PAD+96,y2+66,{size:17,col:C.onSoft})})}});
+
+/* S06 설치 */
+S.push({name:'설치',title:'설치는 네 걸음',draw(t){hdr(t,2,'설치는 네 걸음');const q=(x,d)=>cue(6,x,d),w=760;
+  const row=(i,y,h,a,b,at,last)=>slideX(on(t,at),()=>{rr(PAD,y,w,h,12,last?C.brand:C.bg,last?null:C.line,1.4);badge(i,PAD+36,y+32,19,last?C.yellow:C.brand,last?C.ink:C.on);text(a,PAD+70,y+33,{size:22,w:700,col:last?C.on:C.ink,base:'middle'});if(b)text(b,PAD+262,y+33,{size:17,col:last?C.onSoft:C.muted,base:'middle'})});
+  row(1,172,64,'내려받기','이름이 windows · mac · linux로 끝나는 zip 중 하나',q('깃허브'));
+  row(2,246,64,'압축 풀기','끝까지 풀기. zip 안에서 바로 실행하지 않기',q('압축을'));
+  row(3,320,116,'설치 파일 실행','',q('윈도우는'));
+  [['윈도우','install-windows.bat 더블클릭',q('윈도우는',.3),338],['맥','터미널에 bash 입력하고 한 칸 띄운 뒤,\ninstall-mac.command 파일을 끌어다 놓고 Enter',q('맥은'),378]].forEach(([a,b,at,y])=>alpha(on(t,at),()=>{chip(a,PAD+262,y,C.brand,{size:14,fill:C.tint,tcol:C.deep});text(b,PAD+336,y+14,{size:17,w:600,base:'middle',lh:1.5})}));
+  row(4,446,64,'AI 앱 다시 켜기','설치 3~5분 → 앱을 다시 켜면 도구가 보인다',q('설치를 마치면'),true);
+  const x=PAD+w+24,cw=W-PAD-x,qz=220;rise(on(t,q('깃허브')),()=>{card(x,172,cw,338,{r:14,stroke:C.brand,lw:1.6});photo('qr_release',x+(cw-qz)/2,194,qz,qz);text('배포판 내려받기',x+cw/2,436,{size:20,w:700,align:'center'});text('github.com/dongjukim-79/uwin-mcp-dist',x+cw/2,468,{size:15,col:C.muted,align:'center'})});
+  rise(on(t,q('클로드를 끄라는')),()=>{rr(PAD,526,W-2*PAD,58,10,'rgba(242,169,0,.14)',C.yellow,1.4);icon('warn',PAD+32,554,1,'#B37E00');text('Claude를 끄라고 하면 → 완전히 종료하고 Enter',PAD+60,556,{size:18,w:700,base:'middle'});text('윈도우가 막으면 → 파일 속성에서 [차단 해제]',PAD+600,556,{size:18,w:700,base:'middle'})})}});
+
+/* S07 클로드에게 맡기기 */
+S.push({name:'맡기기',title:'어려우면 클로드에게 맡긴다',draw(t){hdr(t,2,'어려우면 클로드에게 맡긴다');const q=(x,d)=>cue(7,x,d),x=PAD,y=172,w=690,h=412;
+  rise(on(t,q('클로드 데스크탑의')),()=>{rr(x,y,w,h,12,C.page,C.line,1.4);icon('bot',x+28,y+27,.8,C.brand);text('Claude Desktop',x+50,y+27,{size:17,w:700,base:'middle'});chip('채팅',x+w-138,y+12,C.muted,{size:15});chip('코드',x+w-74,y+12,C.brand,{size:15,fill:C.brand})});
+  slideX(on(t,q('내 운영체제에')),()=>{rr(x+24,y+56,w-48,52,10,C.bg,C.brand,1.6);icon('folder',x+52,y+82,.95,C.brand);text('UWIN-MCP-dist_…_windows.zip',x+78,y+83,{size:18,w:700,base:'middle'});text('내 OS에 맞는 파일',x+w-42,y+83,{size:15,col:C.muted,align:'right',base:'middle'})},-40);
+  const pa=q('이 추천');rise(on(t,pa),()=>{rr(x+24,y+122,w-48,268,12,C.bg,C.brand,2);chip('추천 프롬프트',x+42,y+136,C.ink,{size:15,fill:C.yellow,tcol:C.ink});text('영상 아래에서 복사',x+w-42,y+140,{size:15,col:C.muted,align:'right'});
+    ['첨부한 zip으로 UWIN MCP를 설치해 줘.','1. 압축을 풀고 node scripts/install.mjs 를 실행해','2. [5/5] 설치 확인 결과를 보여 줘','3. Claude를 끄거나 설정 파일을 직접 고치지는 마','4. Claude를 종료한 뒤 실행할 연결 명령을 알려 줘'].forEach((l,i)=>alpha(on(t,pa+.3+i*.45,.4),()=>text(l,x+44,y+184+i*39,{size:19,w:i?500:700,col:i?C.body:C.deep})))});
+  const rx=x+w+28,rw=W-PAD-rx;alpha(on(t,q('설치가 끝나면')),()=>text('설치가 끝나면 직접 할 일',rx,y+4,{size:21,w:700,col:C.deep}));
+  [['Claude 완전히 종료','창 닫기가 아니라 메뉴의 종료',q('클로드를 완전히')],['연결 명령 한 번 실행','클로드가 알려 준 한 줄을 터미널에',q('알려 준')],['Claude 다시 켜기','UWIN-MCP 도구가 보인다',q('한 번 실행',.6)]].forEach(([a,b,at],i)=>{const yy=y+44+i*92;slideX(on(t,at),()=>{const l=i===2;rr(rx,yy,rw,80,12,l?C.brand:C.bg,l?null:C.brand,1.6);badge(i+1,rx+36,yy+40,19,l?C.yellow:C.brand,l?C.ink:C.on);text(a,rx+70,yy+14,{size:22,w:700,col:l?C.on:C.ink});text(b,rx+70,yy+46,{size:16,col:l?C.onSoft:C.muted})},40)});
+  rise(on(t,q('클로드를 완전히',.6)),()=>{rr(rx,y+326,rw,86,12,'rgba(242,169,0,.14)',C.yellow,1.6);icon('warn',rx+36,y+368,1.2,'#B37E00');text('켜진 채로는 데스크탑 연결이\n되지 않습니다',rx+70,y+342,{size:18,w:700,lh:1.5})})}});
+
+/* S08 첫마디 */
+S.push({name:'첫마디',title:'첫마디는 이렇게',draw(t,T){hdr(t,2,'첫마디는 이렇게');const q=(x,d)=>cue(8,x,d),a0=q('내 업무 지도');
+  rise(on(t,a0-.3),()=>{rr(PAD,176,W-2*PAD,92,16,C.brand);icon('user',PAD+48,222,1.4,C.on);text('“'+typed('내 업무 지도 새로고침해줘',on(t,a0,1.8))+'”',PAD+92,223,{size:34,w:700,col:C.on,base:'middle'})});
+  pop(on(t,q('이것이')),W-PAD-120,222,()=>{rr(W-PAD-206,198,182,48,10,C.yellow);text('L1 · 레벨 1',W-PAD-115,223,{size:22,w:700,align:'center',base:'middle'})});
+  const w=(W-2*PAD-28)/2,y=296,h=280,s0=q('내 소속과'),pc=q('이 지도는');
+  alpha(1-on(t,pc-.4,.4),()=>{rise(on(t,q('직접 로그인')),()=>{card(PAD,y,w,h,{r:14,stroke:C.brand,lw:2});chip('지금 하기',PAD+24,y+22,C.brand,{size:15,fill:C.brand});text('몇 분',PAD+w-24,y+20,{size:26,w:700,col:C.brand,align:'right'});
+    [['lock','로그인은 창에서 직접',q('직접 로그인')],['user','내 소속(겸직)',s0],['list','소속별 메뉴',s0+.8],['folder','예산부서',s0+1.5]].forEach(([ic,s,at],i)=>{const yy=y+96+i*46;alpha(on(t,at),()=>{ico(ic,PAD+44,yy,.9,C.brand);text(s,PAD+74,yy,{size:20,w:600,base:'middle'})});check(PAD+w-44,yy,C.brand,1.2,on(t,at+.4))})});
+  const x=PAD+w+28,b0=q('전체 지도');rise(on(t,b0),()=>{card(x,y,w,h,{r:14});chip('쉬는 시간에',x+24,y+22,C.ink,{size:15,fill:C.yellow,tcol:C.ink});text('약 40분',x+w-24,y+20,{size:26,w:700,align:'right'});text('“내 업무 지도 만들어줘”',x+24,y+84,{size:22,w:700});text('권한 안의 화면 구조까지 읽는 전체 지도',x+24,y+122,{size:17,col:C.muted});
+    const bw=w-48;rr(x+24,y+166,bw,12,6,C.line);rr(x+24,y+166,Math.max(12,bw*on(t,b0+.2,5)),12,6,C.yellow)});
+  alpha(on(t,q('약 40분',1.2)),()=>{icon('lock',x+42,y+226,.9,C.red);text('도는 동안 다른 UWIN 업무는 잠김',x+70,y+227,{size:19,w:700,col:C.red,base:'middle'})})});
+  alpha(on(t,pc,.4),()=>{const lw=640,rx=PAD+lw+140,rw=W-PAD-rx,own=q('온전히');
+    rr(PAD,y,lw,h,16,C.tint,C.brand,2.4);chip('내 PC',PAD+24,y+20,C.brand,{size:19,fill:C.brand});icon('folder',PAD+62,y+100,1.9,C.brand);text('UWIN-MCP 폴더',PAD+108,y+74,{size:32,w:700,col:C.deep});text('업무 지도는 여기에만 저장',PAD+108,y+118,{size:18,w:600,col:C.body});
+    ['소속','메뉴','예산부서','화면 구조'].forEach((s,i)=>pop(on(t,own+i*.3,.35),PAD+94+i*150,y+184,()=>{rr(PAD+24+i*150,y+160,140,48,9,C.bg,C.brand,1.5);icon('doc',PAD+46+i*150,y+184,.7,C.brand);text(s,PAD+64+i*150,y+185,{size:17,w:700,base:'middle'})}));
+    [['윈도우','%LOCALAPPDATA%\\UWIN-MCP'],['맥','~/Library/Application Support/UWIN-MCP']].forEach(([k,v],i)=>{text(k,PAD+24,y+222+i*25,{size:14,w:700,col:C.body});text(v,PAD+80,y+222+i*25,{size:14,mono:true,col:C.body})});
+    [['서버',y],['외부',y+146]].forEach(([s,yy],i)=>{rr(rx,yy,rw,134,14,C.page,C.faint,1.8,[8,7]);text(s,rx+rw/2,yy+34,{size:26,w:700,col:C.muted,align:'center'});text('저장하지 않음',rx+rw/2,yy+76,{size:18,w:600,col:C.red,align:'center'});line(PAD+lw+12,yy+67,rx-12,yy+67,C.faint,2.6,1,[7,7]);const k=on(t,pc+.8+i*.4,.3);pop(k,PAD+lw+70,yy+67,()=>{dot(PAD+lw+70,yy+67,23,C.bg,C.red,2.6);cross(PAD+lw+70,yy+67,C.red,1.4)})})})}});
+
+/* S09 말로 시켜 보기 */
+S.push({name:'시켜 보기',title:'말로 시켜 보기',dur:17,draw(t,T){hdr(t,3,'말로 시켜 보기');alpha(seg(t,.4,.9),()=>chip('예시 화면 · 가상 데이터',W-PAD,100,C.muted,{size:13,align:'right'}));
+  const x=PAD,y=172,w=500,h=416;rr(x,y,w,h,12,C.page,C.line,1.4);icon('bot',x+28,y+25,.75,C.brand);text('AI 앱',x+48,y+25,{size:15,w:700,base:'middle'});
+  const q='다음 주 수요일 회의비 품의 올려줘. 6명, 1인 2만 원',qa=on(t,1.8,.3);alpha(qa,()=>say(typed(q,on(t,2,4.2))||' ',x+120,y+50,w-140,{size:18}));
+  alpha(on(t,6.7),()=>{check(x+34,y+156,C.brand,1.1,on(t,7,.4));text('예산 확인 — 회의비 잔액 충분',x+54,y+156,{size:17,w:600,base:'middle'})});
+  rise(on(t,8),()=>{card(x+20,y+182,w-40,176,{r:10,stroke:C.brand,lw:1.8});text('확정 요약',x+40,y+196,{size:18,w:700,col:C.brand});[['부서','가상학부'],['제목','학과 운영 회의비'],['산출','20,000원 × 6명'],['금액','120,000원']].forEach(([a,b],i)=>{text(a,x+40,y+230+i*31,{size:16,col:C.muted});text(b,x+110,y+228+i*31,{size:18,w:700})});
+    text('저장할까요?',x+w-40,y+198,{size:15,col:C.muted,align:'right'})});
+  const ap=on(t,10.4,.35);pop(ap,x+w-80,y+384,()=>{rr(x+w-140,y+366,120,38,14,C.brand);text('승인',x+w-80,y+386,{size:18,w:700,col:C.on,align:'center',base:'middle'})});
+  const bx=612,bw=W-PAD-bx,oa=on(t,11.2);arrow(x+w+8,y+h/2,bx-8,y+h/2,C.brand,3,oa);
+  alpha(1-oa,()=>{rr(bx,y,bw,h,12,null,C.line,1.6,[7,7]);text('승인하면 UWIN 화면이 열립니다',bx+bw/2,y+h/2,{size:19,w:600,col:C.faint,align:'center',base:'middle'})});
+  pop(oa,bx+bw/2,y+h/2,()=>{browserWin(bx,y,bw,h,'UWIN · 내부품의작성');[['제목','학과 운영 회의비'],['예산','회의비'],['산출내역','20000*6'],['금액','120,000']].forEach(([a,b],i)=>field(bx+28,y+62+i*52,bw-56,a,b,on(t,11.7+i*.42,.4)));
+    const s=on(t,13.5,.3),pr=on(t,13.6,.2)-on(t,13.8,.2);rr(bx+bw-128,y+280,100,42,6,s>0?C.brand:C.line);text('저장',bx+bw-78,y+302,{size:18,w:700,col:s>0?C.on:C.muted,align:'center',base:'middle'});const[px,py]=along([[.6+12.6,bx+300,y+390],[.6+13.5,bx+bw-76,y+304]],t);alpha(on(t,12.6,.3),()=>pointer(px,py,pr));ripple(bx+bw-78,y+302,on(t,13.7,.7));
+    rise(on(t,14.1,.4),()=>{rr(bx+28,y+346,bw-56,48,8,C.tint);check(bx+54,y+370,C.brand,1.2);text('‘작성’ 상태로 저장됨',bx+78,y+371,{size:19,w:700,col:C.deep,base:'middle'})})},.92)}});
+
+/* S10 요령 */
+S.push({name:'요령',title:'잘 시키는 법',draw(t){const q=(x,d)=>cue(10,x,d);hdr(t,3,'잘 시키는 법');
+  const L=[['clock','언제','다음 주 수요일',q('언제')],['doc','무엇을','회의비 품의',q('무엇을')],['user','몇 명이','6명',q('몇 명이')],['pen','얼마에','1인 2만 원',q('얼마에')]],gap=20,w=(W-2*PAD-gap*3)/4,y=180,h=190;
+  L.forEach(([ic,a,b,at],i)=>{const x=PAD+i*(w+gap);pop(on(t,at),x+w/2,y+h/2,()=>{card(x,y,w,h,{r:14,stroke:C.brand,lw:1.6});ico(ic,x+w/2,y+44,1.5,C.brand);text(a,x+w/2,y+78,{size:28,w:700,col:C.brand,align:'center'});text(b,x+w/2,y+132,{size:20,w:600,align:'center'})})});
+  rise(on(t,q('빠진')),()=>{const x=PAD,ww=(W-2*PAD-24)/2;card(x,400,ww,176,{r:14});text('빠진 것은 AI가 되묻습니다',x+24,418,{size:19,w:700});rr(x+24,462,ww-90,40,12,C.tint);text('참석 인원은 몇 명인가요?',x+42,483,{size:17,w:600,col:C.deep,base:'middle'});rr(x+ww-134,514,110,40,12,C.brand);text('6명이요',x+ww-79,535,{size:17,w:600,col:C.on,align:'center',base:'middle'})});
+  rise(on(t,q('빠진',1.3)),()=>{const ww=(W-2*PAD-24)/2,x=PAD+ww+24;card(x,400,ww,176,{r:14});text('예전 품의를 다시 쓸 수도 있습니다',x+24,418,{size:19,w:700});say('지난번 그 다과비처럼 올려줘',x+110,474,ww-134,{size:20})})}});
+
+/* S11 업무 */
+S.push({name:'업무 44종',title:'바로 쓸 수 있는 업무',draw(t){const q=(x,d)=>cue(11,x,d),b0=q('품의와');hdr(t,3,'바로 쓸 수 있는 업무');
+  const L=[['doc','품의','회의비 품의 올려줘',b0+0.00],['search','예산 조회','회의비 잔액 얼마야?',b0+0.55],['git','예산전용','회의비로 20만 원 옮겨줘',b0+1.10],['globe','출장','부산 출장 신청해줘',b0+1.65],['lock','출입권한','세미나실 출입권한 신청해줘',b0+2.20],['pen','교과과정','내년 교과목 등록해줘',b0+2.75],['list','그룹웨어','부서수신함 보여줘',b0+3.30],['folder','예산 지침 검색','회의비 집행 기준이 뭐야?',b0+3.85]];
+  const gap=18,w=(W-2*PAD-gap*3)/4,h=150;L.forEach(([ic,a,b,at],i)=>{const x=PAD+(i%4)*(w+gap),y=178+Math.floor(i/4)*(h+gap);rise(on(t,at,.4),()=>{card(x,y,w,h,{r:14,stroke:C.brand,lw:1.3});dot(x+38,y+40,22,C.tint);ico(ic,x+38,y+40,.95,C.brand);text(a,x+72,y+41,{size:22,w:700,base:'middle'});text('“'+b+'”',x+20,y+84,{size:17,w:600,col:C.body,maxW:w-36,lh:1.45})})});
+  const n=count(t,.6,2.6,44);rise(on(t,.2),()=>{text('기본 도구',W-PAD-104,100,{size:16,w:600,col:C.muted,align:'right'});text(n+'종',W-PAD,80,{size:40,w:700,col:C.brand,align:'right'})});
+  alpha(on(t,q('말로 부르면')),()=>text('저장하는 업무는 모두 저장까지만 합니다',W/2,524,{size:19,w:700,col:C.deep,align:'center'}))}});
+
+/* S12 근거 */
+S.push({name:'근거',title:'규정에 근거해 일한다',draw(t,T){hdr(t,3,'규정에 근거해 일한다');const q=(x,d)=>cue(12,x,d),a1=q('2026학년도'),a2=q('소개한 규정'),a3=q('학교 규정까지'),a4=q('UWIN 업무를');
+  rise(on(t,.3),()=>{rr(PAD,170,W-2*PAD,76,16,C.brand);icon('user',PAD+44,208,1.3,C.on);text('“간담회 식사비, 회의비로 써도 돼? 되면 품의해 줘”',PAD+84,209,{size:27,w:700,col:C.on,base:'middle'})});
+  const w=(W-2*PAD-70)/2,y=268,h=192;
+  rise(on(t,a1),()=>{rr(PAD,y,w,h,14,C.tint,C.brand,2);chip('이미 들어 있음',PAD+24,y+20,C.brand,{size:15,fill:C.brand});icon('folder',PAD+52,y+92,1.6,C.brand);text('2026학년도 예산지침',PAD+92,y+72,{size:27,w:700,col:C.deep});text('예산 편성 및 집행 지침서',PAD+92,y+110,{size:17,w:600,col:C.body});text('계정과목 · 집행 기준 · 절차를 바로 검색',PAD+24,y+154,{size:17,col:C.body})});
+  pop(on(t,a2),PAD+w+35,y+h/2,()=>text('+',PAD+w+35,y+h/2,{size:44,w:700,col:C.brand,align:'center',base:'middle'}));
+  const x=PAD+w+70;rise(on(t,a2),()=>{rr(x,y,w,h,14,C.bg,C.yellow,2.4);chip('함께 연결하면',x+24,y+20,C.ink,{size:15,fill:C.yellow,tcol:C.ink});icon('search',x+52,y+92,1.6,'#B37E00');text('울산대 규정 MCP',x+92,y+72,{size:27,w:700});text('학교 규정 조문 검색',x+92,y+110,{size:17,w:600,col:C.body});text('조문 번호와 원문 링크를 함께 제시',x+24,y+154,{size:17,col:C.body})});
+  const gap=34,bw=(W-2*PAD-gap*2)/3;[['근거를 찾고',a3,'search'],['요약에 근거를 붙이고',a3+.9,'doc'],['승인하면 저장까지',a4,'']].forEach(([a,at,ic],i)=>{const bx=PAD+i*(bw+gap),l=i===2;pop(on(t,at),bx+bw/2,518,()=>{rr(bx,484,bw,68,13,l?C.deep:C.bg,l?null:C.brand,1.8);if(l)check(bx+50,518,C.yellow,1.6,1);else ico(ic,bx+50,518,1,C.brand);text(a,bx+84,519,{size:21,w:700,col:l?C.on:C.ink,base:'middle'})});if(i)arrow(bx-gap+5,518,bx-5,518,C.brand,2.8,on(t,at-.2,.3))});
+  alpha(on(t,a4+.6),()=>text('판단은 사람이 — AI가 보여 준 근거를 읽고 승인하세요',W/2,564,{size:16,w:700,col:C.muted,align:'center'}))}});
+
+/* S13 지킬 것 */
+S.push({name:'지킬 것',title:'꼭 지킬 것',draw(t){const q=(x,d)=>cue(13,x,d);hdr(t,3,'꼭 지킬 것');
+  const L=[['저장까지는 자동, 결재는 사람','상신·승인요청은 UWIN에서 직접',q('자동화는')],['확정 요약을 끝까지 읽고 승인','제목 · 금액 · 예산부서 확인',q('승인하기')]];
+  L.forEach(([a,b,at],i)=>{const y=180+i*169;slideX(on(t,at),()=>{card(PAD,y,720,157,{r:14,stroke:C.brand,lw:1.8});badge(i+1,PAD+58,y+78,32);text(a,PAD+116,y+38,{size:31,w:700});text(b,PAD+116,y+92,{size:20,col:C.muted})})});
+  const x=830,w=W-PAD-x;rise(on(t,1.8),()=>{rr(x,180,w,326,14,C.page,C.line,1.2);[['작성 · 저장','자동화',C.brand,2],['결재 · 상신','사람',C.yellow,3.6]].forEach(([a,b,c,at],i)=>{const y=206+i*160;pop(on(t,at),x+w/2,y+56,()=>{rr(x+30,y,w-60,112,12,c);text(a,x+w/2,y+20,{size:26,w:700,col:i?C.ink:C.on,align:'center'});text(b,x+w/2,y+66,{size:18,w:600,col:i?C.ink:C.onSoft,align:'center'})})});arrow(x+w/2,322,x+w/2,360,C.muted,3,on(t,3.4))});
+  alpha(on(t,q('승인하기',1.5)),()=>{rr(PAD,534,W-2*PAD,44,8,C.tint);text('결재·상신 버튼은 자동화가 아예 누르지 않습니다',W/2,557,{size:17,w:600,col:C.deep,align:'center',base:'middle'})})}});
+
+/* S14 민감 정보 */
+S.push({name:'보안',title:'민감 정보는 가리고 전달한다',draw(t,T){hdr(t,3,'민감 정보는 가리고 전달한다');alpha(seg(t,.4,.9),()=>chip('값은 모두 가상',W-PAD,100,C.muted,{size:13,align:'right'}));
+  const q=(x,d)=>cue(14,x,d),y=172,h=324,w=470,x2=W-PAD-w,m=(PAD+w+x2)/2,st=q('UWIN에서'),R=[['주민등록번호','000000-0000000','[주민·외국인등록번호 비공개]',q('주민등록번호')],['카드번호','0000-0000-0000-0000','[카드번호 비공개]',q('카드번호')],['전화번호','010-0000-0000','[전화번호 비공개]',q('전화번호')],['이메일','hong@example','[이메일 비공개]',q('이메일은')],['품의 참석자','홍길동 외 5명','비공개 — UWIN에서 확인',q('품의의')],['금액','120,000원','120,000원',q('이름이나')]];
+  rise(on(t,st),()=>{card(PAD,y,w,h,{r:14});text('UWIN 화면의 내용',PAD+22,y+15,{size:18,w:700});R.forEach(([a,b],i)=>{const yy=y+68+i*44;text(a,PAD+22,yy,{size:16,col:C.muted,base:'middle'});text(b,PAD+160,yy,{size:18,w:600,base:'middle'})})});
+  rise(on(t,q('AI에게')),()=>{card(x2,y,w,h,{r:14,stroke:C.brand,lw:2});text('AI에게 전달되는 내용',x2+22,y+15,{size:18,w:700,col:C.brand})});
+  pop(on(t,q('AI에게',.3)),m,y+h/2,()=>{dot(m,y+h/2,46,C.brand);icon('lock',m,y+h/2-4,1.7,C.on);text('마스킹',m,y+h/2+56,{size:20,w:700,col:C.brand,align:'center'})});
+  R.forEach(([a,b,c,at],i)=>{const yy=y+68+i*44,k=on(t,at),plain=i===5;if(k>0&&k<1)packet(PAD+w,yy,x2,yy,k,C.yellow,5);alpha(on(t,at+.3),()=>{text(a,x2+22,yy,{size:16,col:C.muted,base:'middle'});if(!plain)rr(x2+152,yy-17,w-170,34,7,C.deep);text(c,x2+(plain?160:166),yy+1,{size:plain?18:16,w:700,col:plain?C.ink:C.on,base:'middle'})})});
+  const bw=(W-2*PAD-20)/2;rise(on(t,q('비밀번호는')),()=>{rr(PAD,514,bw,66,12,C.tint);icon('lock',PAD+34,546,1.1,C.brand);text('비밀번호는 저장하지 않음 — 로그인은 직접',PAD+64,548,{size:19,w:700,col:C.deep,base:'middle'})});
+  rise(on(t,q('이름이나')),()=>{const x=PAD+bw+20;rr(x,514,bw,66,12,'rgba(242,169,0,.14)',C.yellow,1.4);icon('warn',x+34,546,1.1,'#B37E00');text('이름·금액은 전달됨 — 민감한 내용은 한 번 더 확인',x+64,548,{size:18,w:700,base:'middle'})})}});
+
+/* S15 레벨 */
+S.push({name:'L1·L2·L3',title:'L은 레벨, 들어가는 깊이',draw(t,T){hdr(t,4,'L은 레벨, 들어가는 깊이');const q=(x,d)=>cue(15,x,d),i0=q('L1, L2'),lv=q('L은 레벨'),dp=q('숫자가');
+  alpha(1-on(t,i0-.3,.4),()=>{band('해커톤의 핵심은 여기부터',PAD,270,W-2*PAD,on(t,.3),{size:32,center:true});band('목록에 없는 업무 → 내가 만든 도구',PAD,364,W-2*PAD,on(t,q('목록에')),{fill:C.deep,col:C.on,size:32,center:true})});
+  rise(on(t,lv),()=>{rr(PAD,166,W-2*PAD,64,12,'rgba(242,169,0,.18)',C.yellow,1.6);text('L = Level(레벨)',PAD+26,199,{size:28,w:700,base:'middle'});text('숫자가 커질수록 한 층씩 더 깊이 들어간다',PAD+290,199,{size:21,w:600,col:C.body,base:'middle'})});
+  arrow(PAD+26,250,PAD+26,580,C.yellow,7,on(t,dp,1.4));alpha(on(t,dp+.8),()=>text('깊이',PAD+40,404,{size:17,w:700,col:'#B37E00'}));
+  [['L1','전체 메뉴를 훑는다','내 업무 지도 — 어떤 화면이 있는지','건물 안내도 보기',q('L1은'),C.tint,C.deep,C.body],['L2','화면 하나를 읽는다','입력칸·버튼 구조 — 입력은 하지 않음','방 하나의 도면 보기',q('L2는'),C.brand,C.on,C.onSoft],['L3','실제로 저장해 본다','저장 → 확인 → 삭제로 검증','방에 들어가 직접 써 보기',q('L3는'),C.deep,C.on,C.onSoft]].forEach(([n,a,b,c,at,fill,col,sub],i)=>{const x=PAD+92+i*44,y=248+i*114,w=W-PAD-x,early=on(t,i0+.4+i*.35,.35),k=on(t,at,.5);
+    alpha(early,()=>{rr(x,y,w,104,14,fill,i?null:C.brand,1.6);rr(x+18,y+20,88,64,12,i===2?C.yellow:C.bg,i?null:C.brand,1.6);text(n,x+62,y+53,{size:36,w:700,col:i===2?C.ink:C.brand,align:'center',base:'middle'})});
+    alpha(k,()=>{text(a,x+130,y+20,{size:27,w:700,col});text(b,x+130,y+62,{size:18,col:sub});text('비유하면',W-PAD-262,y+22,{size:14,w:600,col:sub});text(c,W-PAD-262,y+48,{size:20,w:700,col})})})}});
+
+/* S16 말로 만들기 */
+S.push({name:'말로 만들기',title:'도구도 말로 만든다',draw(t,T){hdr(t,4,'도구도 말로 만든다');const q=(x,d)=>cue(16,x,d),x=PAD,y=172,w=720,h=412,ask=q('세미나실'),go=q('화면 찾기부터');
+  rise(on(t,q('클로드 데스크탑의')),()=>{rr(x,y,w,h,12,C.page,C.line,1.4);icon('bot',x+28,y+27,.8,C.brand);text('Claude Desktop',x+50,y+27,{size:17,w:700,base:'middle'});chip('채팅',x+w-138,y+12,C.muted,{size:15});chip('코드',x+w-74,y+12,C.brand,{size:15,fill:C.brand})});
+  alpha(on(t,q('UWIN MCP 폴더')),()=>{rr(x+228,y+11,236,32,8,C.bg,C.brand,1.4);icon('folder',x+248,y+27,.7,C.brand);text('홈 폴더의 UWIN-MCP',x+268,y+28,{size:15,w:700,base:'middle'})});
+  const msg='세미나실 신청 화면을 자동화하는 도구를 만들어 줘. AGENTS.md 규칙을 따르고, 저장은 ‘작성’까지만.';
+  alpha(on(t,ask,.3),()=>say(typed(msg,on(t,ask+.1,3))||' ',x+140,y+60,w-164,{size:20}));
+  [['L1','업무 지도에서 세미나실 신청 화면을 찾음'],['L2','화면의 입력칸과 버튼 구조를 읽음'],['','custom/ 폴더에 my_seminar.js 를 만듦'],['L3','앱을 다시 켜면 저장·확인·삭제로 검증']].forEach(([tag,s],i)=>{const yy=y+164+i*59,k=on(t,go+i*1.15);slideX(k,()=>{const l=i===3;rr(x+24,yy,w-48,50,10,l?C.brand:C.bg,l?null:C.line,1.3);if(tag){rr(x+38,yy+10,46,30,7,l?C.yellow:C.tint);text(tag,x+61,yy+26,{size:17,w:700,col:l?C.ink:C.brand,align:'center',base:'middle'})}else icon('doc',x+61,yy+25,.8,C.brand);text(s,x+100,yy+26,{size:19,w:600,col:l?C.on:C.ink,base:'middle'});if(!l)check(x+w-52,yy+25,C.brand,1.2,on(t,go+i*1.15+.6))},-30)});
+  const rx=x+w+28,rw=W-PAD-rx;rise(on(t,.4),()=>{rr(rx,y,rw,124,14,C.deep);text('터미널 명령은\n몰라도 됩니다',rx+rw/2,y+22,{size:27,w:700,col:C.on,align:'center',lh:1.45})});
+  rise(on(t,q('필요한 명령')),()=>{card(rx,y+138,rw,126,{r:14,stroke:C.brand,lw:1.6});[['명령 실행','클로드가'],['UWIN 로그인','내가 직접'],['승인','내가 직접']].forEach(([a,b],i)=>{const yy=y+166+i*35;text(a,rx+24,yy,{size:18,w:600,base:'middle'});text(b,rx+rw-24,yy,{size:18,w:700,col:i?'#B37E00':C.brand,align:'right',base:'middle'})})});
+  rise(on(t,q('필요한 명령',1.4)),()=>{rr(rx,y+278,rw,134,14,'rgba(242,169,0,.16)',C.yellow,2);chip('추천 프롬프트',rx+22,y+294,C.ink,{size:15,fill:C.yellow,tcol:C.ink});text('영상 아래에서 복사해\n붙여 넣으세요',rx+22,y+336,{size:20,w:700,lh:1.5})})}});
+
+/* S17 L3 */
+S.push({name:'L3 검증',title:'완성은 L3에서 결정된다',draw(t,T){const q=(x,d)=>cue(17,x,d),sv=q('실제로 저장'),ck=q('목록에서'),dl=q('내가 만든 한 건'),fin=q('이 왕복을');header(t,'L3 · 실행 검증','완성은 L3에서 결정된다');
+  alpha(1-on(t,q('제목에',-.5),.4),()=>{pop(on(t,.3),W/2,330,()=>{rr(W/2-150,200,300,190,24,C.brand);text('L3',W/2,298,{size:130,w:700,col:C.on,align:'center',base:'middle'})});band('코드가 만들어졌다 ≠ 완성',W/2-330,430,660,on(t,q('코드가')),{size:32,center:true,fill:'rgba(242,169,0,.2)',col:C.ink})});
+  const L=[['pen','저장','“[테스트] 삭제예정” + 적은 금액',q('제목에')],['eye','확인','제목 · 금액 · 부서를 대조',ck],['','삭제','내가 만든 1건만',dl]],gap=44,w=(W-2*PAD-gap*2)/3;
+  L.forEach(([ic,a,b,at],i)=>{const x=PAD+i*(w+gap);pop(on(t,at),x+w/2,234,()=>{card(x,172,w,124,{r:14,stroke:C.brand,lw:2});dot(x+58,234,34,C.brand);ic?ico(ic,x+58,234,1.3,C.on):cross(x+58,234,C.on,1.7);text(a,x+108,192,{size:30,w:700,col:C.brand});text(b,x+108,240,{size:17,w:600,col:C.body})});if(i<2)arrow(x+w+6,234,x+w+gap-6,234,C.brand,3.2,on(t,L[i+1][3]-.3,.4))});
+  alpha(on(t,q('제목에',.3)),()=>{browserWin(PAD,316,W-2*PAD,172,'UWIN · 내부품의 목록');const X=[PAD+30,PAD+560,PAD+760,PAD+930];['제목','금액','상태','검증'].forEach((c,i)=>text(c,X[i],368,{size:15,w:600,col:C.muted}));line(PAD+20,394,W-PAD-20,394,C.line,1);
+    const row=(y,a,b,c)=>{text(a,X[0],y,{size:18,w:600,base:'middle'});text(b,X[1],y,{size:18,w:600,base:'middle'});text(c,X[2],y,{size:18,base:'middle',col:C.muted})};
+    const gone=on(t,dl+1,.5);alpha(on(t,sv+.4)*(1-gone),()=>{rr(PAD+16,400,W-2*PAD-32,38,8,'rgba(242,169,0,.18)');row(419,'[테스트] 삭제예정','1,000원','작성');alpha(on(t,ck+.6),()=>{check(X[3]+8,419,C.brand,1.2);text('요약과 같음',X[3]+26,419,{size:17,w:700,col:C.brand,base:'middle'})});if(t>.6+dl)line(X[0],419,X[3]+120,419,C.red,2.4,on(t,dl+.3,.6))});
+    alpha(gone,()=>{text('테스트 건은 사라지고, 원래 있던 건은 그대로',X[0],419,{size:17,w:600,col:C.brand,base:'middle'});check(X[3]+8,419,C.brand,1.2)});row(461,'학과 운영 회의비','120,000원','작성')});
+  rise(on(t,fin),()=>{rr(PAD,506,W-2*PAD,78,14,C.deep);rr(PAD+22,522,72,46,10,C.yellow);text('L3',PAD+58,546,{size:27,w:700,align:'center',base:'middle'});text('이 왕복을 통과해야, 믿고 쓰는 내 도구',PAD+118,546,{size:28,w:700,col:C.on,base:'middle'});text('결재·상신은 누르지 않습니다',W-PAD-24,546,{size:17,col:C.onSoft,align:'right',base:'middle'})})}});
+
+/* S18 가볍게 */
+S.push({name:'가볍게',title:'한 번 만들면 가볍게 돈다',draw(t,T){hdr(t,4,'한 번 만들면 가볍게 돈다');const q=(x,d)=>cue(18,x,d),mine=q('다음부터'),run=q('실행은'),cu=q('그래서'),chg=q('UWIN 화면이'),fx=q('그리고 구조를');
+  alpha(seg(t,.4,.9),()=>chip('막대는 개념 비교',W-PAD,100,C.muted,{size:13,align:'right'}));
+  const w=(W-2*PAD-24)/2,y=168,h=226,flow=(x,at,title,items,col,light,bar,note)=>rise(on(t,at),()=>{rr(x,y,w,h,14,light?C.page:C.tint,light?C.line:C.brand,light?1.4:2.2);text(title,x+24,y+16,{size:23,w:700,col});const iw=(w-48-2*34)/3;
+    items.forEach(([ic,s],i)=>{const ix=x+24+i*(iw+34);rr(ix,y+60,iw,76,10,C.bg,light?C.faint:C.brand,1.4);ico(ic,ix+iw/2,y+82,.85,light?C.muted:C.brand);text(s,ix+iw/2,y+104,{size:16,w:700,align:'center',col:light?C.muted:C.ink});if(i<2)arrow(ix+iw+5,y+98,ix+iw+29,y+98,light?C.faint:C.brand,2.6)});
+    text('토큰',x+24,y+166,{size:16,w:700,col:C.muted,base:'middle'});rr(x+70,y+155,w-94,22,6,C.bg,C.line,1);rr(x+70,y+155,Math.max(8,(w-94)*bar*on(t,at+.8,1.4)),22,6,light?'#B37E00':C.brand);text(note,x+24,y+190,{size:16,w:600,col:light?C.muted:C.deep})});
+  flow(PAD,mine,'UWIN MCP 도구',[['bot','말뜻 이해'],['code','스크립트 실행'],['check','결과 전달']].map(([a,b])=>[a==='check'?'doc':a,b]),C.brand,false,.16,'AI는 앞뒤에서만, 실행은 검증된 스크립트가');
+  flow(PAD+w+24,cu,'컴퓨터 유즈 방식',[['eye','화면 보기'],['bot','AI 판단'],['cursor','누르기']],C.muted,true,.9,'한 번 누를 때마다 화면을 다시 보고 판단');
+  alpha(on(t,chg),()=>text('UWIN 화면이 바뀌면?',PAD,414,{size:22,w:700,col:C.deep}));
+  const gap=34,bw=(W-2*PAD-gap*3)/4;[['warn','멈추고 기록한다','화면 사진과 오류를 남김',chg+.5],['bot','AI가 물어본다','“구조를 파악해 수정할까요?”',fx],['code','승인하면 수정','구조 다시 읽기(L2) → 코드',fx+1.4],['','L3로 다시 검증','통과하면 계속 사용',fx+2.8]].forEach(([ic,a,b,at],i)=>{const x=PAD+i*(bw+gap),l=i===3;pop(on(t,at),x+bw/2,516,()=>{rr(x,450,bw,134,13,l?C.brand:i?C.bg:'rgba(242,169,0,.16)',l?null:i?C.brand:C.yellow,1.8);if(l){rr(x+bw/2-28,464,56,34,8,C.yellow);text('L3',x+bw/2,482,{size:21,w:700,align:'center',base:'middle'})}else ico(ic,x+bw/2,482,1.15,i?C.brand:'#B37E00');text(a,x+bw/2,510,{size:20,w:700,col:l?C.on:C.ink,align:'center'});text(b,x+bw/2,546,{size:16,col:l?C.onSoft:C.muted,align:'center'})});if(i<3)arrow(x+bw+5,516,x+bw+gap-5,516,C.brand,2.8,on(t,[fx,fx+1.4,fx+2.8][i]-.3,.3))})}});
+
+/* S19 나누기 */
+S.push({name:'나누기',title:'잘 만든 도구는 나눈다',draw(t,T){const q=(x,d)=>cue(19,x,d),z=q('공유 묶음을');hdr(t,4,'잘 만든 도구는 나눈다');
+  rise(on(t,z-.2),()=>{rr(PAD,176,W-2*PAD,96,16,C.brand);icon('user',PAD+48,224,1.4,C.on);text('“'+typed('세미나실 도구, 공유 묶음 만들어 줘',on(t,z,1.8))+'”',PAD+92,225,{size:30,w:700,col:C.on,base:'middle'});text('명령으로는  node scripts/share-my-tools.mjs',W-PAD-24,225,{size:14,mono:true,col:C.onSoft,align:'right',base:'middle'})});
+  pop(on(t,z+1.6),PAD+140,426,()=>{rr(PAD,336,280,180,14,C.brand);icon('folder',PAD+140,392,2.2,C.on);text('공유 묶음(zip)',PAD+140,436,{size:22,w:700,col:C.on,align:'center'});text('바탕화면에 생김',PAD+140,472,{size:16,col:C.onSoft,align:'center'})});
+  const x=520,w=W-PAD-x;[['동료에게 전하기','묶음을 넣고 AI 앱을 다시 켜면 바로 사용',q('동료에게'),300],['제작자에게 보내기','검토를 거쳐 다음 배포판에 담습니다',q('제작자에게'),442]].forEach(([a,b,at,y],i)=>{const k=on(t,at);curve(PAD+290,426,440,i?500:350,x-8,y+60,C.brand,2.8,k);rise(k,()=>{card(x,y,w,120,{r:14,stroke:i?C.yellow:C.brand,lw:2});icon(i?'pen':'user',x+48,y+60,1.5,i?'#B37E00':C.brand);text(a,x+96,y+24,{size:25,w:700});text(b,x+96,y+70,{size:18,col:C.muted})});if(k>=1)packetQ([PAD+290,426,440,i?500:350,x-8,y+60],loopP(T,1.8,i*.6),C.yellow,5)})}});
+
+/* S20 정리 */
+S.push({name:'정리',title:'오늘 기억할 것',dur:15,draw(t,T){const D=this.dur;header(t,'정리','오늘 기억할 것');
+  [['말로 시키고','언제 · 무엇을 · 몇 명이 · 얼마에',1.7],['요약을 확인하고','읽고 나서 승인',2.9],['결재는 직접 한다','자동화는 저장까지만',4]].forEach(([a,b,at],i)=>{const y=184+i*96;slideX(on(t,at),()=>{badge(i+1,PAD+28,y+36,26);text(a,PAD+76,y,{size:30,w:700});text(b,PAD+76,y+44,{size:18,col:C.muted})})});
+  const x=720,w=W-PAD-x;rise(on(t,2),()=>{card(x,180,w,270,{r:14,stroke:C.brand,lw:1.6});photo('qr_manual',x+22,200,230,230);text('설치·사용 매뉴얼',x+274,236,{size:22,w:700});text('업무별 사용법과\n문제 해결까지',x+274,276,{size:17,col:C.muted,lh:1.6});text('휴대전화로 찍어 두세요',x+274,360,{size:16,w:700,col:C.brand})});
+  rise(on(t,6.2),()=>{rr(PAD,484,W-2*PAD,92,14,C.deep);chip('실습',PAD+28,515,C.yellow,{size:16,fill:C.yellow,tcol:C.ink});text('반복하던 업무 하나를 골라, L3 검증까지 직접 해 보기',PAD+112,531,{size:27,w:700,col:C.on,base:'middle'})});
+  const cp=seg(t,D-3.4,D);if(cp>0)for(let k=0;k<46;k++){const sx=(k*97)%W,sp=60+(k*37)%90,col=[C.brand,C.yellow,C.light,C.deep][k%4],yy=-20+cp*(H+60)*(sp/100)*1.6-(k%7)*30;if(yy<-10||yy>H)continue;ctx.save();ctx.translate(sx+Math.sin(T*2+k)*14,yy);ctx.rotate(T*2+k);ctx.fillStyle=col;ctx.globalAlpha*=.85;ctx.fillRect(-5,-3,10,6);ctx.restore()}}});
+
+S.forEach((s,i)=>{if(ADUR[i])s.dur=+(ADUR[i]+1.7).toFixed(2)});
+
+/* ---------- 재생기 (UWIN AI 멘토링 모션그래픽 형식에 장면 전환·카메라를 더함) ---------- */
+const NARR=["안녕하세요. 오늘은 UWIN 업무를 말로 시키는 도구, UWIN MCP의 사용법을 안내해 드리겠습니다.", "순서는 네 가지입니다. 도구를 알아보고, 설치하고, 말로 시켜 본 다음, 내 도구를 직접 만듭니다.", "MCP는 AI 앱에 도구를 연결하는 표준 규격입니다. UWIN MCP를 연결하면, AI가 내 PC에서 UWIN 화면을 열고, 나 대신 조회하고 입력합니다.", "화면을 움직이는 기본 엔진은 마이크로소프트가 만든 플레이라이트입니다. 사람처럼 브라우저를 열어 누르고 입력하는, 누구나 쓸 수 있는 공개 도구입니다.", "준비물은 세 가지입니다. 노드 JS 20 버전 이상, 연결할 AI 앱 하나, 그리고 본인의 UWIN 계정입니다. 오늘은 모두 준비되어 있으니 걱정하지 않으셔도 됩니다.", "설치는 네 걸음입니다. 깃허브에서 내 운영체제용 zip 파일을 받아 압축을 풉니다. 윈도우는 설치 파일을 더블클릭하고, 맥은 터미널에 배시를 입력한 뒤 설치 파일을 끌어다 놓습니다. 클로드를 끄라는 안내가 나오면 완전히 종료하고 엔터를 누르세요. 설치를 마치면, AI 앱을 다시 실행해 주세요.", "잘 모르겠으면 클로드에게 맡기세요. 클로드 데스크탑의 코드 세션에 내 운영체제에 맞는 zip 파일을 넣고, 이 추천 프롬프트를 붙여 넣으면 됩니다. 설치가 끝나면 클로드를 완전히 종료하고, 알려 준 연결 명령을 터미널에서 한 번 실행하세요.", "첫마디는 이렇게 해 보세요. 내 업무 지도 새로고침해 줘. 이것이 첫 단계, L1입니다. 직접 로그인하면 내 소속과 메뉴, 예산부서를 읽어 옵니다. 전체 지도는 약 40분이 걸리니 쉬는 시간에 돌리세요. 이 지도는 서버나 외부가 아니라, 온전히 내 PC의 UWIN MCP 폴더에만 저장됩니다.", "이제 업무를 시켜 보겠습니다. 다음 주 수요일 회의비 품의 올려 줘. 여섯 명, 한 사람에 2만 원. AI가 예산을 확인하고 확정 요약을 보여 줍니다. 내용을 읽고 승인하면, UWIN 화면이 열리고 자동으로 입력해 작성 상태로 저장합니다.", "잘 시키는 요령은 간단합니다. 언제, 무엇을, 몇 명이, 얼마에. 이 네 가지를 함께 말하세요. 빠진 것이 있으면 AI가 되묻습니다.", "바로 쓸 수 있는 도구는 마흔네 가지입니다. 품의와 예산, 출장부터 그룹웨어 조회까지, 말로 부르면 됩니다.", "업무는 근거를 갖고 처리합니다. 2026학년도 예산지침은 이미 들어 있습니다. 소개한 규정 MCP를 함께 연결하면, 학교 규정까지 찾아 근거를 보이고 UWIN 업무를 실행합니다.", "꼭 지킬 것이 있습니다. 자동화는 저장까지만 하고, 결재는 항상 사람이 합니다. 승인하기 전에는 확정 요약을 끝까지 읽어 주세요.", "UWIN에서 읽은 내용을 AI에게 넘기기 전에, 주민등록번호와 카드번호, 전화번호, 이메일은 자동으로 마스킹합니다. 품의의 참석자와 지급대상도 보여 주지 않고, 비밀번호는 저장하지 않습니다. 이름이나 금액은 그대로 전달되니, 민감한 내용은 한 번 더 확인하세요.", "해커톤의 핵심은 여기부터입니다. 목록에 없는 업무는 직접 만듭니다. L1, L2, L3의 L은 레벨, 곧 깊이를 뜻하고, 숫자가 클수록 더 깊이 들어갑니다. L1은 전체 메뉴를 훑어 지도를 만들고, L2는 화면 하나의 구조를 읽고, L3는 실제로 저장해 보며 검증합니다.", "만드는 일도 말로 합니다. 클로드 데스크탑의 코드 세션에서 UWIN MCP 폴더를 열고, 세미나실 신청 도구를 만들어 달라고 부탁하세요. 화면 찾기부터 구조 읽기, 도구 만들기까지, 필요한 명령은 클로드가 대신 실행합니다.", "가장 중요한 것이 L3입니다. 코드가 만들어졌다고 완성이 아닙니다. 제목에 테스트, 삭제예정이라고 적고, 적은 금액으로 실제로 저장합니다. 목록에서 값을 확인하고, 내가 만든 한 건만 삭제합니다. 이 왕복을 통과해야 믿고 쓸 수 있는 내 도구가 됩니다.", "이렇게 만든 도구는 가볍습니다. 다음부터 AI는 말뜻만 이해하고, 실행은 검증된 스크립트가 합니다. 그래서 화면을 매번 보며 움직이는 컴퓨터 유즈 방식보다 토큰이 덜 듭니다. UWIN 화면이 바뀌면, 멈춰서 화면 사진과 오류를 남깁니다. 그리고 구조를 파악해서 수정할지 AI가 물어봅니다.", "잘 만든 도구는 혼자 쓰지 마세요. 공유 묶음을 만들어 달라고 말하면 됩니다. 동료에게 전하면 바로 쓸 수 있고, 제작자에게 보내면 검토를 거쳐 다음 배포판에 담을 수 있습니다.", "정리하겠습니다. 말로 시키고, 요약을 확인하고, 결재는 직접 합니다. 이제 여러분 차례입니다. 매번 반복하던 업무 하나를 골라, L3 검증까지 직접 해 보세요. 감사합니다."];         // build.py가 narration.json의 text를 넣는다
+const AUDIO={"voices": {"charon": {"label": "남성", "durs": [6.12, 6.66, 11.25, 9.59, 10.57, 20.61, 15.19, 20.27, 14.78, 9.66, 7.14, 12.39, 7.81, 18.03, 19.98, 14.84, 17.43, 20.16, 10.84, 12.45], "src": ["training-files/scene_01.m4a", "training-files/scene_02.m4a", "training-files/scene_03.m4a", "training-files/scene_04.m4a", "training-files/scene_05.m4a", "training-files/scene_06.m4a", "training-files/scene_07.m4a", "training-files/scene_08.m4a", "training-files/scene_09.m4a", "training-files/scene_10.m4a", "training-files/scene_11.m4a", "training-files/scene_12.m4a", "training-files/scene_13.m4a", "training-files/scene_14.m4a", "training-files/scene_15.m4a", "training-files/scene_16.m4a", "training-files/scene_17.m4a", "training-files/scene_18.m4a", "training-files/scene_19.m4a", "training-files/scene_20.m4a"]}}};     // build.py가 음성(data URI)과 길이를 넣는다
+const LEAD=.6,TAIL=1.0,TR=.5;      // 음성 앞뒤 여유, 장면 전환 길이
+S.forEach((s,i)=>{s.narr=NARR[i]||''});
+let voice=AUDIO?Object.keys(AUDIO.voices)[0]:null,soundOn=true,ccOn=true;
+let STARTS=[],DURS=[],TOTAL=0;
+function aDur(i){return voice?AUDIO.voices[voice].durs[i]:0}
+function rebuild(){STARTS=[];DURS=[];TOTAL=0;S.forEach((s,i)=>{const d=voice?Math.max(s.dur,LEAD+aDur(i)+TAIL):s.dur;STARTS.push(TOTAL);DURS.push(d);TOTAL+=d})}
+rebuild();
+/* 음성이 길면 애니메이션을 같은 비율로 늘이고, 끝의 8%는 완성된 화면으로 둔다 */
+function animT(i,t){const d=DURS[i],a=S[i].dur;return d>a?Math.min(a,t*a/(d*.92)):t}
+function sentences(s){return s.split(/(?<=[.?!])\s+(?=\S)/).filter(Boolean)}
+const SUBS=S.map(s=>{const ss=sentences(s.narr);const tot=ss.reduce((a,x)=>a+x.length,0)||1;let acc=0;return ss.map(x=>{const a=acc/tot;acc+=x.length;return{a,b:acc/tot,x}})});
+function subAt(i,t){const span=voice?aDur(i):DURS[i]-LEAD-TAIL;const u=(t-LEAD)/Math.max(span,.1);if(u<0||u>1.02)return'';const r=SUBS[i].find(z=>u>=z.a&&u<z.b)||SUBS[i][SUBS[i].length-1];return r?r.x:''}
+
+let T=0,playing=false,fresh=true,pending=-1,last=null,cur=-1,lastSec=-1,resync=true,auScene=-1,lastSub=null;
+const au=new Audio();au.preload='auto';
+const $=id=>document.getElementById(id);
+const PRESENT=!!document.querySelector('main.present');   // 발표 화면: 재생하면 바로 전체화면
+const player=$('player'),screen=$('screen'),playBtn=$('play'),big=$('bigplay'),scrub=$('scrub'),timeEl=$('time'),tabs=$('tabs'),subEl=$('sub');
+S.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='tab';b.id='tab'+i;b.setAttribute('role','tab');b.innerHTML=`<span>${i+1}</span>${s.name}`;b.onclick=()=>go(i);tabs.appendChild(b)});
+function sceneAt(T){let i=S.length-1;while(i>0&&T<STARTS[i])i--;return i}
+function mmss(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function seek(v){T=clamp(v,0,TOTAL-.001);resync=true}
+function go(i){i=clamp(i,0,S.length-1);fresh=false;big.hidden=true;pending=playing?-1:i;seek(STARTS[i]+(playing?0:DURS[i]-.001))}
+function setPlay(v){if(v&&PRESENT&&!isFs()&&!window.__export){const req=player.requestFullscreen||player.webkitRequestFullscreen;if(req)try{const r=req.call(player);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  if(v&&fresh){seek(0);fresh=false}if(v&&pending>=0){seek(STARTS[pending]);pending=-1}if(v&&T>=TOTAL-.01)seek(0);playing=v;resync=true;
+  playBtn.textContent=playing?'일시정지':(T>=TOTAL-.01?'다시 보기':'재생');big.hidden=playing||!fresh;wake()}
+playBtn.onclick=()=>setPlay(!playing);big.onclick=()=>setPlay(true);
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+scrub.addEventListener('input',()=>{fresh=false;pending=-1;big.hidden=true;seek(scrub.value/1000*TOTAL)});
+$('cc').onclick=e=>{ccOn=!ccOn;e.currentTarget.setAttribute('aria-pressed',String(ccOn));lastSub=null};
+const muteBtn=$('mute'),vbox=$('voices');
+if(!AUDIO){muteBtn.hidden=true;vbox.hidden=true}
+else{Object.entries(AUDIO.voices).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.className='vbtn';b.textContent=v.label;b.setAttribute('aria-pressed',k===voice?'true':'false');
+    b.onclick=()=>{if(k===voice)return;const i=sceneAt(T),t=T-STARTS[i];voice=k;rebuild();auScene=-1;seek(STARTS[i]+Math.min(t,DURS[i]-.001));
+      [...vbox.children].forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))};vbox.appendChild(b)});
+  muteBtn.onclick=()=>{soundOn=!soundOn;resync=true;muteBtn.textContent=soundOn?'소리 끄기':'소리 켜기';muteBtn.setAttribute('aria-pressed',soundOn?'false':'true')}}
+const fsBtn=$('fs');let pseudo=false;
+function isFs(){return document.fullscreenElement===player||document.webkitFullscreenElement===player||pseudo}
+function fsUi(){player.classList.toggle('fs',isFs());fsBtn.textContent=isFs()?'전체화면 끝내기':'전체화면';wake()}
+fsBtn.onclick=async()=>{if(isFs()){if(pseudo){pseudo=false;fsUi();return}try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
+  const req=player.requestFullscreen||player.webkitRequestFullscreen;
+  if(req){try{await req.call(player);return}catch(e){}}pseudo=true;fsUi()};
+document.addEventListener('fullscreenchange',fsUi);document.addEventListener('webkitfullscreenchange',fsUi);
+let idleT=0;function wake(){player.classList.remove('idle');clearTimeout(idleT);if((isFs()||PRESENT)&&playing)idleT=setTimeout(()=>player.classList.add('idle'),2500)}
+player.addEventListener('pointermove',wake);player.addEventListener('pointerdown',wake);
+screen.addEventListener('click',e=>{if(big.contains(e.target))return;   // 가운데 버튼 안의 삼각형을 눌러도 화면 클릭(일시정지)으로 번지지 않게
+  if(!fresh||playing)setPlay(!playing)});
+document.addEventListener('keydown',e=>{const tag=e.target.tagName;if(tag==='INPUT')return;
+  if(e.key==='Escape'&&pseudo){pseudo=false;fsUi();return}
+  if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key===' '||e.key==='k'){e.preventDefault();setPlay(!playing)}else if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='f'){fsBtn.click()}});
+
+function syncAudio(){if(!AUDIO||window.__export)return;const i=sceneAt(T),at=T-STARTS[i]-LEAD,len=aDur(i);const want=playing&&soundOn&&at>=0&&(at<len-.05||(auScene===i&&!au.paused&&!au.ended));   // 장면 안에서는 음성을 끝까지(끝음절 잘림 방지, 2026-12-02)
+  if(!want){if(!au.paused)au.pause();return}
+  if(auScene!==i){au.src=AUDIO.voices[voice].src[i];auScene=i;resync=true}
+  if(resync){try{au.currentTime=at}catch(e){}resync=false;au.play().catch(()=>{});return}
+  if(au.paused){au.play().catch(()=>{});return}
+  if(at<len-.05&&au.readyState>=2&&!au.seeking&&Math.abs(au.currentTime-at)>.15)T=STARTS[i]+LEAD+au.currentTime}
+
+function resize(){const w=screen.clientWidth;const h=w*9/16;const dpr=window.__export?1:Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);scale=w/W*dpr;screen.style.setProperty('--sw',w+'px')}
+let scale=1;new ResizeObserver(resize).observe(screen);resize();
+
+/* 장면 전환: 노랑·초록·진초록 띠가 덮었다가(이전 장면 끝) 걷힌다(다음 장면 처음) */
+function bands(c,mode){const k=[C.yellow,C.brand,C.deep];k.forEach((col,j)=>{const q=clamp(c*1.35-(mode==='in'?j:2-j)*.17);if(q<=0)return;ctx.fillStyle=col;
+  if(mode==='in')ctx.fillRect(0,0,W*q,H);else ctx.fillRect(W*(1-q),0,W*q,H)})}
+function drawScene(i,t){const s=S[i];ctx.fillStyle=s.dark?C.deep:C.bg;ctx.fillRect(0,0,W,H);backdrop(T,s.dark);
+  const d=DURS[i],u=clamp(t/d);ctx.save();const z=1+.028*inout(u);ctx.translate(W/2,H*.45);ctx.scale(z,z);ctx.translate(-W/2,-H*.45);
+  s.draw.call(s,animT(i,t),T);ctx.restore();
+  if(t<TR&&i>0)bands(1-ease(t/TR),'out');else if(t>d-TR&&i<S.length-1)bands(inout((t-(d-TR))/TR),'in')}
+function render(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(scale,0,0,scale,0,0);
+  const i=sceneAt(T);const t=T-STARTS[i];drawScene(i,t);
+  ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(0,H-4,W,4);ctx.fillStyle=C.yellow;ctx.fillRect(0,H-4,W*(fresh?0:T/TOTAL),4);
+  if(i!==cur){cur=i;$('nStep').textContent=`장면 ${i+1} / ${S.length} · ${S[i].name}`;$('nTitle').textContent=S[i].title;$('nText').textContent=S[i].narr;
+    [...tabs.children].forEach((b,k)=>b.setAttribute('aria-selected',k===i?'true':'false'))}
+  const st=ccOn&&!fresh?subAt(i,t):'';if(st!==lastSub){lastSub=st;subEl.textContent=st}
+  const sec=Math.floor(T);if(sec!==lastSec){lastSec=sec;timeEl.textContent=mmss(fresh?0:T)+' / '+mmss(TOTAL)}
+  if(document.activeElement!==scrub)scrub.value=fresh?0:Math.round(T/TOTAL*1000)}
+function loop(ts){if(last!=null&&playing){T+=Math.min(.1,(ts-last)/1000);if(T>=TOTAL){T=TOTAL-.001;setPlay(false)}}last=ts;syncAudio();if(!window.__export)render();requestAnimationFrame(loop)}
+T=Math.max(0,DURS[0]-TR-.05);   // 첫 화면(포스터): 전환 띠가 덮기 직전의 완성된 표지
+setPlay(false);
+if(document.fonts&&document.fonts.load)Promise.all(['400','600','700'].map(w=>document.fonts.load(`${w} 20px Pretendard`,'가'))).catch(()=>{});
+requestAnimationFrame(loop);
+/* 영상 파일로 뽑을 때 쓰는 입구: 시각 v의 화면을 그린다 */
+window.MG={total:()=>TOTAL,starts:()=>STARTS.slice(),durs:()=>DURS.slice(),voices:()=>AUDIO?Object.keys(AUDIO.voices):[],
+  setVoice:k=>{voice=k;rebuild()},frame:v=>{fresh=false;big.hidden=true;T=clamp(v,0,TOTAL-.001);render()},sub:v=>{const i=sceneAt(v);return subAt(i,v-STARTS[i])}};
+
+})();
+</script>
