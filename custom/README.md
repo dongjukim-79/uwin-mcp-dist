@@ -44,7 +44,7 @@ export function register(api) {
 UWIN 화면 조작은 `../automation/lib/`의 공용 함수(`uwin.js`의 `ensureLogin`·`gotoLegacy`·`switchIdentity` 등)를 불러 씁니다(`custom/lib/` 안의 파일에서는 `../../automation/lib/`). 속도 제한은 자동으로 걸립니다.
 
 ```js
-import { ensureLogin } from '../automation/lib/uwin.js';
+import { ensureLogin, saveFailureShot } from '../automation/lib/uwin.js';
 // 핸들러 안에서
 return api.withLock('내 화면 읽기', async () => {
   await api.getSession();
@@ -53,9 +53,14 @@ return api.withLock('내 화면 읽기', async () => {
     await ensureLogin(page, { onLog: api.log }); // 로그인 안 돼 있으면 로그인 창이 뜨고 사용자가 직접 로그인
     // … 화면 열기·읽기 …
     return api.ok(api.untrusted('읽은 내용'));
+  } catch (e) {
+    e.screenshot = await saveFailureShot(page, 'my-tool'); // 멈춘 화면 사진 — 데이터 폴더 artifacts/
+    return api.fail(e); // 오류와 사진 위치를 AI에게 알림
   } finally { await page.close().catch(() => {}); }
 });
 ```
+
+화면이 바뀌어 버튼·입력칸을 못 찾으면 위처럼 **멈추고 사진과 오류를 남기세요.** 그러면 AI가 "화면 구조를 파악해서 수정할까요?"라고 묻고, 동의하면 구조를 다시 읽어(L2) 이 폴더의 코드를 고친 뒤 L3로 다시 검증합니다(`AGENTS.md`의 절대 규칙).
 
 ## ERP에 쓰는 도구는 두 개로
 
