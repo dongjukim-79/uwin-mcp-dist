@@ -1,12 +1,14 @@
 # UWIN MCP — 말로 하는 UWIN 업무 자동화
 
-> 배포판 v1.0.0-beta.19 · Windows · macOS · Linux · 공유판(베타)
+> 배포판 v1.0.0-beta.20 · Windows · macOS · Linux · 공유판(베타)
 
 ![UWIN MCP 실행 예시 — Claude Code에 말로 품의를 요청하면 예산을 확인하고 확정 요약을 보여 준 뒤, 승인하면 UWIN 화면이 열려 자동으로 입력·저장된다(가상 화면·가상 데이터)](docs/uwin-mcp-demo.gif)
 
 *위 그림은 실제 화면을 단순화한 예시이며, 들어 있는 값은 모두 가상입니다.*
 
 **▶ [모션그래픽으로 함께 보는 1분 소개](https://dongjukim-79.github.io/uwin-mcp-dist/intro.html)** (남성 내레이션) · [MP4 영상](https://dongjukim-79.github.io/uwin-mcp-dist/uwin-mcp-intro.mp4)
+
+**▶ [눌러 보며 배우는 발표자료](https://dongjukim-79.github.io/uwin-mcp-dist/slides.html)** (18장) · **▶ [5분 사용법 교육 영상](https://dongjukim-79.github.io/uwin-mcp-dist/training.html)**
 
 <!-- family:start -->
 <!-- cards -->
@@ -39,7 +41,7 @@
 
 | 업무 | 말로 하는 예 | 어디까지 |
 |---|---|---|
-| 내부품의(정형 6종·비정형) | "회의비 품의 올려줘, 참석 6명 12만 원" · "지난번 그 다과비처럼" | 작성 저장·목록·읽기·삭제 |
+| 내부품의(정형 6종·비정형) | "다음 주 수요일 학부 회의실에서 홍길동 외 5명, 1인 2만 원으로 회의비 품의 올려줘" · "지난번 그 다과비처럼" | 작성 저장·목록·읽기·삭제 |
 | 예산 | "회의비 잔액 얼마야?" · "올해 집행률 보여줘" | 잔액·집행실적·예산신청 조회 |
 | 예산전용신청 | "소모품비에서 회의비로 20만 원 옮겨줘" | 미요청 저장까지 |
 | 출장신청 | "다음 주 부산 출장 신청해줘" | 출장작성 저장까지 |
@@ -56,9 +58,9 @@
 
 | 운영체제 | 파일 |
 |---|---|
-| Windows 10·11 | `UWIN-MCP-dist_v1.0.0-beta.19_windows.zip` |
-| macOS | `UWIN-MCP-dist_v1.0.0-beta.19_mac.zip` |
-| Linux(데스크톱) | `UWIN-MCP-dist_v1.0.0-beta.19_linux.zip` |
+| Windows 10·11 | `UWIN-MCP-dist_v1.0.0-beta.20_windows.zip` |
+| macOS | `UWIN-MCP-dist_v1.0.0-beta.20_mac.zip` |
+| Linux(데스크톱) | `UWIN-MCP-dist_v1.0.0-beta.20_linux.zip` |
 
 **필요한 것:** [Node.js](https://nodejs.org/ko) 20 이상(설치 파일이 확인합니다), 연결할 AI 앱 하나 이상, UWIN 계정(로그인은 창에서 본인이 직접).
 
@@ -112,7 +114,7 @@ zip을 **아무 곳에나 풀고**(zip 안에서 바로 실행하지 마세요) 
 1. AI 앱에 **"내 업무 지도 만들어줘"** 라고 합니다. 로그인 창이 뜨면 본인이 직접 로그인하세요(비밀번호는 저장되지 않습니다).
    - 앞의 몇 분 동안 소속(겸직)·신분별 메뉴·예산부서를 기록하고, 이어서 약 40분 동안 권한 안의 화면 구조를 읽습니다(결재·상신·승인 메뉴는 열지 않음, 끊기면 이어서).
 2. **"내 소속이랑 예산부서 알려줘"** 로 확인합니다.
-3. 업무를 말로 시킵니다. 예: "다음 주 수요일 회의비 품의 올려줘, 참석 6명 1인 2만 원". 확정 요약을 보고 **승인하면** 저장됩니다.
+3. 업무를 말로 시킵니다. 예: "다음 주 수요일 학부 회의실에서 홍길동 외 5명, 1인 2만 원으로 회의비 품의 올려줘". **언제·어디서·누가·무엇을·얼마에** 다섯 가지를 함께 말하면 되묻는 일이 줄어듭니다(부서가 여럿이면 부서도 함께). 확정 요약을 보고 **승인하면** 저장됩니다.
 
 UWIN 작업이 30분 없으면 자동 로그아웃되고, "로그아웃"이라고 말하면 즉시 로그아웃합니다.
 
@@ -144,6 +146,8 @@ UWIN 작업이 30분 없으면 자동 로그아웃되고, "로그아웃"이라�
 ## 더 보기
 
 - **[UWIN MCP 소개 (웹)](https://dongjukim-79.github.io/uwin-mcp-dist/intro.html)** — 남성 내레이션이 있는 1분 30초 소개(소리 없이 보면 자막). 같은 내용의 [MP4 영상](https://dongjukim-79.github.io/uwin-mcp-dist/uwin-mcp-intro.mp4)도 있습니다.
+- **[소개·사용법 발표자료 (웹)](https://dongjukim-79.github.io/uwin-mcp-dist/slides.html)** — 화살표 키만으로 넘기며 시연까지 보여 주는 18장. 부서에서 소개할 때 쓰세요. 인터넷 없이 쓰려면 [내려받기](https://github.com/dongjukim-79/uwin-mcp-dist/releases/download/materials/UWIN-MCP_slides.zip)(전체화면 실행 파일 포함).
+- **[사용법 교육 영상 (웹)](https://dongjukim-79.github.io/uwin-mcp-dist/training.html)** — 설치부터 말로 시키기, 내 도구 만들기(L1·L2·L3)까지 5분 안에 봅니다. 영상 아래에 복사해 쓰는 추천 프롬프트가 있습니다. 내려받기: [HTML](https://github.com/dongjukim-79/uwin-mcp-dist/releases/download/materials/UWIN-MCP_training.html) · [MP4](https://github.com/dongjukim-79/uwin-mcp-dist/releases/download/materials/UWIN-MCP_training_1080p.mp4)
 - **[설치·사용 매뉴얼 (웹)](https://dongjukim-79.github.io/uwin-mcp-dist/)** — 설치·연결·업무별 사용법·직접 자동화·문제 해결 전체. 브라우저에서 바로 읽을 수 있습니다.
 - 같은 매뉴얼이 zip 안에도 있습니다 — 압축을 푼 폴더의 `UWIN MCP 설치·사용 매뉴얼.html`을 더블클릭해 브라우저로 여세요.
 - [`custom/README.md`](custom/README.md) — 내 도구 만드는 법
@@ -180,4 +184,4 @@ UWIN MCP는 한 사람이 만드는 도구가 아니라 **교직원이 함께 �
 - **[UOU 디자인 문법 · 울리니 공식형](https://github.com/dongjukim-79/uou-design-ulrinee-classic)** — 정본 디자인 문법 + 공식 마스코트 울리니(공식형)
 - **[UOU 디자인 문법 · 울리니 모던형](https://github.com/dongjukim-79/uou-design-ulrinee-modern)** — 모던형 디자인 문법 + 공식 마스코트 울리니
 
-— UWIN MCP v1.0.0-beta.19 · 제작: Kim DongJu · dongjukim@ulsan.ac.kr
+— UWIN MCP v1.0.0-beta.20 · 제작: Kim DongJu · dongjukim@ulsan.ac.kr

@@ -1,7 +1,7 @@
 {
-  "distVersion": "1.0.0-beta.19",
+  "distVersion": "1.0.0-beta.20",
   "sourceVersion": "0.3.22",
-  "sourceCommit": "2c76456",
-  "builtAt": "2026-12-22T20:37:38+0900",
+  "sourceCommit": "e834980",
+  "builtAt": "2026-12-28T06:33:29+0900",
   "target": "repo"
 }
